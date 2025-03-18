@@ -9,4 +9,11 @@ class utilisateurn(models.Model):
     mot_de_passe_utilisateur = models.CharField(max_length=100)
     class Meta:
         db_table = "utilisateurs"
-        
+        class produit(models.Model):
+            id_produit = models.AutoField(primary_key=True)
+            nom_produit = models.CharField(max_length=100)
+            description_produit = models.CharField(max_length=100)
+            prix_produit = models.DecimalField(max_digits=10, decimal_places=2)
+            class Meta:
+                db_table = "produits"
+                
