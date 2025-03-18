@@ -20,6 +20,36 @@ class Utilisateur(models.Model):
         verbose_name = "User"
         ordering = ['username']
 
+    def gestionProduit():
+        pass
+
+    def gestionInventaire():
+        pass
+
+    def gestionCommande():
+        pass
+
+    def gestionStock():
+        pass
+
+    def gestionVente():
+        pass
+
+    def gestionClient():
+        pass
+
+    def gestionEncaissement():
+        pass
+
+    def gestionComptable():
+        pass
+
+    def afficherHistoriqueVente():
+        pass
+
+    def etablirStockBase():
+        pass
+
 class Profil(models.Model): 
 
     user = models.OneToOneField(Utilisateur, on_delete=models.CASCADE)
@@ -28,3 +58,20 @@ class Profil(models.Model):
     class Meta:
         verbose_name = "Profil"
         ordering = ['user']
+
+
+class Vendeur(Utilisateur):
+    pass
+
+class Comptable(Utilisateur):
+    pass
+
+class Caissier(Vendeur):
+    pass
+
+class PharmacienAssistant (Vendeur):
+    pass
+
+class Pharmacien(Comptable, PharmacienAssistant):
+    pass
+
