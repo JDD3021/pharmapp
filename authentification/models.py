@@ -1,20 +1,30 @@
 from django.db import models
 
 
-class User(models.Model): 
+class Utilisateur(models.Model): 
 
-    username = models.CharField(max_length=150)
-    email = models.EmailField()
+    nom_utilisateur= models.CharField(max_length=150)
+    prenom_utilisateur= models.CharField(max_length=150)
+    email_utilisateur = models.EmailField(max_length=150)
+    mot_de_passe_utilisateur = models.CharField(max_length=150)
+    date_de_naissance = models.DateField()
+    adresse_utilisateur = models.CharField(max_length=150)
+    telephone_utilisateur = models.CharField(max_length=150)
+    date_inscription = models.DateField(auto_now_add=True)
+    is_active = models.BooleanField(default = True)
+    is_admin = models.BooleanField(default = True)
+    
+
 
     class Meta:
         verbose_name = "User"
         ordering = ['username']
 
-class Profile(models.Model): 
+class Profil(models.Model): 
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    user = models.OneToOneField(Utilisateur, on_delete=models.CASCADE)
     bio = models.TextField(blank=True)
 
     class Meta:
-        verbose_name = "Profile"
+        verbose_name = "Profil"
         ordering = ['user']
