@@ -50,6 +50,26 @@ def inscription(request):
 
 
 
-# index/: URL - Méthode test; 
+# index/: URL - Méthode test / Page d'essais; 
 def index(request):
     return render(request, 'starter-page.html')
+
+# docteur/: URL de l'espace de travail du docteur
+def docteur(request):
+    return render(request, 'utilisateurs/docteur/index.html')
+
+# assistant/: URL de l'espace de travail du docteur assistant
+def assistant(request):
+    return render(request, 'utilisateurs/assistant/index.html')
+
+# caissier/: URL de l'espace de travail du docteur caissier
+def caissier(request):
+    return render(request, 'utilisateurs/caissier/index.html')
+
+# vendeur/: URL de l'espace de travail du docteur vendeur
+def vendeur(request):
+    return render(request, 'utilisateurs/vendeur/index.html')
+
+# comptable/: URL de l'espace de travail du docteur comptable
+def comptable(request):
+    return render(request, 'utilisateurs/comptable/index.html')

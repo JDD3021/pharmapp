@@ -63,10 +63,18 @@
    */
   const preloader = document.querySelector('#preloader');
   if (preloader) {
-    window.addEventListener('load', () => {
-      preloader.remove();
-    });
-  }
+    setTimeout(() => { 
+        preloader.style.opacity = "0";  
+        setTimeout(() => preloader.remove(), 500); // Remove after fade-out
+    }, 1500); // Keep preloader for 1.5 seconds (adjust as needed)
+    
+    // Fallback to remove preloader after 5 seconds
+    setTimeout(() => {
+      if (document.querySelector("#preloader")) {
+          document.querySelector("#preloader").remove();
+      }
+  }, 5000);
+}
 
   /**
    * Scroll top button
