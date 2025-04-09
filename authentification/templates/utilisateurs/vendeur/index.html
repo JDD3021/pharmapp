@@ -1,0 +1,43 @@
+{% extends 'starter-page.html' %}
+{% load static %}
+
+{% block title %}PharmApp : Assisttant{% endblock %}
+
+<!-- La navbar du vendeur -->
+{% block nav %}
+<nav id="navmenu" class="navmenu">
+    <ul>
+      <li><a href="#">Accueil</a></li>
+
+      <li class="dropdown">
+        <a href="#"><span>Ventes</span></a>
+        <ul>
+          <li><a href="#">Gérer les Ventes</a></li>
+          <li><a href="#">Conseiller les Clients</a></li>
+        </ul>
+      </li>
+
+      <li><a href="#">Historique des Transactions</a></li>
+      <li><a href="#">Contact</a></li>
+      <li><a href="#">Se déconnecter</a></li>
+    </ul>
+    <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+</nav>
+
+{% endblock %}
+
+<!-- body de la page -->
+{% block content %}
+<div class="container">
+    <h1>Bienvenue cher vendeur,</h1>
+    <p>Voici votre espace de travail.</p>
+
+    <p>Pour toute question, n'hésitez pas à nous contacter.</p>
+    <p>Merci de votre confiance.</p>
+    
+    <p>PharmApp</p>
+</div>
+{% endblock %}
+
+{% block footer %}
+{% endblock %}

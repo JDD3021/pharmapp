@@ -18,7 +18,8 @@ class Utilisateur(models.Model):
 
     class Meta:
         verbose_name = "User"
-        ordering = ['username']
+        ordering = ['nom_utilisateur']
+        unique_together = ['email_utilisateur', 'nom_utilisateur']
 
     def gestionProduit():
         pass
@@ -60,18 +61,18 @@ class Profil(models.Model):
         ordering = ['user']
 
 
-class Vendeur(Utilisateur):
-    pass
+# class Vendeur(Utilisateur):
+#     pass
 
-class Comptable(Utilisateur):
-    pass
+# class Comptable(Utilisateur):
+#     pass
 
-class Caissier(Vendeur):
-    pass
+# class Caissier(Vendeur):
+#     pass
 
-class PharmacienAssistant (Vendeur):
-    pass
+# class PharmacienAssistant (Vendeur):
+#     pass
 
-class Pharmacien(Comptable, PharmacienAssistant):
-    pass
+# class Pharmacien(Comptable, PharmacienAssistant):
+#     pass
 
