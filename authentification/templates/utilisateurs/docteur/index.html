@@ -7,57 +7,54 @@
 {% block nav %}
 <nav id="navmenu" class="navmenu">
   <ul>
-    <li><a href="#">Accueil</a></li>
-
-    <li class="dropdown">
-      <a href="#"><span>Gestion Pharmaceutique</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-      <ul>
-        <li><a href="#">Gestion des Stocks</a></li>
-        <li><a href="#">Gestion des Commandes</a></li>
-        <li><a href="#">Gestion des Clients</a></li>
-      </ul>
-    </li>
-
-    <li class="dropdown">
-      <a href="#"><span>Comptabilité</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-      <ul>
-        <li><a href="#">Gestion Comptable</a></li>
-        <li><a href="#">Rapports & Analyses</a></li>
-      </ul>
-    </li>
-
-    <li class="dropdown">
-      <a href="#"><span>Transactions</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-      <ul>
-        <li><a href="#">Gestion des Ventes</a></li>
-        <li><a href="#">Encaissement</a></li>
-      </ul>
-    </li>
-
-    <li><a href="#">Contact</a></li>
     <li><a href="#">Se déconnecter</a></li>
   </ul>
   <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
 </nav>
 {% endblock %}
 
-<!-- body de la page -->
-{% block content %}
-<div class="w3-sidebar w3-bar-block w3-card w3-animate-left" style="display:none" id="mySidebar">
-  <button class="w3-bar-item w3-button w3-large" onclick="w3_close()">Close &times;</button>
-  <a href="#" class="w3-bar-item w3-button">Link 1</a>
-  <a href="#" class="w3-bar-item w3-button">Link 2</a>
-  <a href="#" class="w3-bar-item w3-button">Link 3</a>
-</div>
+{% block sidebar %}
+<div class="w3-sidebar w3-bar-block">
 
-<div class="container main">
-  <div class="w3-teal">
-    <button id="openNav" class="w3-button w3-teal w3-xlarge" onclick="w3_open()">&#9776;</button>
-    <div class="w3-container">
-      <h1>My Page</h1>
-    </div>
+  <!-- Gestion Pharmaceutique -->
+  <button class="w3-button w3-bar-item" onclick="toggleDropdown('pharmaDropdown')">
+    Gestion Pharmaceutique <i class="fa fa-caret-down"></i>
+  </button>
+  <div id="pharmaDropdown" class="w3-bar-block w3-hide w3-light-grey">
+    <a href="#" class="w3-bar-item w3-button">Gestion des Stocks</a>
+    <a href="#" class="w3-bar-item w3-button">Gestion des Commandes</a>
+    <a href="#" class="w3-bar-item w3-button">Gestion des Clients</a>
   </div>
 
+  <!-- Comptabilité -->
+  <button class="w3-button w3-bar-item" onclick="toggleDropdown('comptaDropdown')">
+    Comptabilité <i class="fa fa-caret-down"></i>
+  </button>
+  <div id="comptaDropdown" class="w3-bar-block w3-hide w3-light-grey">
+    <a href="#" class="w3-bar-item w3-button">Gestion Comptable</a>
+    <a href="#" class="w3-bar-item w3-button">Rapports & Analyses</a>
+  </div>
+
+  <!-- Transactions -->
+  <button class="w3-button w3-bar-item" onclick="toggleDropdown('transDropdown')">
+    Transactions <i class="fa fa-caret-down"></i>
+  </button>
+  <div id="transDropdown" class="w3-bar-block w3-hide w3-light-grey">
+    <a href="#" class="w3-bar-item w3-button">Gestion des Ventes</a>
+    <a href="#" class="w3-bar-item w3-button">Encaissement</a>
+  </div>
+
+  <!-- Liens simples -->
+  <a href="#" class="w3-bar-item w3-button">Contact</a>
+  <a href="#" class="w3-bar-item w3-button">Se déconnecter</a>
+
+</div>
+
+
+{% endblock %}
+<!-- body de la page -->
+{% block content %}
+<div class="container">
   <h1>Bienvenue Docteur</h1>
   <p>Voici votre espace de travail.</p>
 
@@ -66,19 +63,6 @@
   <p>Merci de votre confiance.</p>
   <p>PharmApp</p>
 </div>
-<script>
-  function w3_open() {
-    document.getElementById("main").style.marginLeft = "25%";
-    document.getElementById("mySidebar").style.width = "25%";
-    document.getElementById("mySidebar").style.display = "block";
-    document.getElementById("openNav").style.display = 'none';
-  }
-  function w3_close() {
-    document.getElementById("main").style.marginLeft = "0%";
-    document.getElementById("mySidebar").style.display = "none";
-    document.getElementById("openNav").style.display = "inline-block";
-  }
-</script>
 {% endblock %}
 
 {% block footer %}

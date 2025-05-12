@@ -51,7 +51,7 @@ def inscription(request):
 
 # index/: URL - Méthode test / Page d'essais; 
 def index(request):
-    return render(request, 'starter-page.html')
+    return render(request, 'test.html')
 
 # docteur/: URL de l'espace de travail du docteur
 def docteur(request):

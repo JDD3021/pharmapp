@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}PharmApp{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="w3-sidebar w3-bar-block w3-card w3-animate-left" style="display:none" id="mySidebar">
+  <button class="w3-bar-item w3-button w3-large" onclick="w3_close()">Fermer &times;</button>
+  <a href="#" class="w3-bar-item w3-button">Accueil</a>
+  <a href="#" class="w3-bar-item w3-button">Patients</a>
+  <a href="#" class="w3-bar-item w3-button">Prescriptions</a>
+</div>
+
+<!-- CONTENU PRINCIPAL -->
+<div id="main">
+
+  <!-- Barre en haut -->
+  <div class="w3-teal">
+    <button id="openNav" class="w3-button w3-teal w3-xlarge" onclick="w3_open()">&#9776;</button>
+    <div class="w3-container">
+      <h1>PharmApp</h1>
+    </div>
+  </div>
+
+  <!-- Contenu spécifique à chaque page -->
+  <div class="w3-container" style="margin-top:20px;">
+    {% block content %}{% endblock %}
+  </div>
+
+  {% block footer %}{% endblock %}
+
+</div>
+
+<!-- Script Sidebar -->
+<script>
+function w3_open() {
+  document.getElementById("main").style.marginLeft = "25%";
+  document.getElementById("mySidebar").style.width = "25%";
+  document.getElementById("mySidebar").style.display = "block";
+  document.getElementById("openNav").style.display = 'none';
+}
+function w3_close() {
+  document.getElementById("main").style.marginLeft = "0%";
+  document.getElementById("mySidebar").style.display = "none";
+  document.getElementById("openNav").style.display = "inline-block";
+}
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>
