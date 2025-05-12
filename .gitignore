@@ -1,2 +1,3 @@
-toto.txt
-pharmapp/settings.py
+# .gitignore
+# Byte-compiled / optimized / DLL files
+# pharmapp/settings.py
