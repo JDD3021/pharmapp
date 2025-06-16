@@ -11,8 +11,10 @@ class Utilisateur(models.Model):
     adresse_utilisateur = models.CharField(max_length=150)
     telephone_utilisateur = models.CharField(max_length=150)
     date_inscription = models.DateField(auto_now_add=True)
-    is_active = models.BooleanField(default=True)
-    is_admin = models.BooleanField(default=True)
+    is_active = models.BooleanField(default = True)
+    is_admin = models.BooleanField(default = True)
+    
+
 
     class Meta:
         verbose_name = "User"
@@ -58,4 +60,20 @@ class Profil(models.Model):
     class Meta:
         verbose_name = "Profil"
         ordering = ['user']
+
+
+# class Vendeur(Utilisateur):
+#     pass
+
+# class Comptable(Utilisateur):
+#     pass
+
+# class Caissier(Vendeur):
+#     pass
+
+# class PharmacienAssistant (Vendeur):
+#     pass
+
+# class Pharmacien(Comptable, PharmacienAssistant):
+#     pass
 
