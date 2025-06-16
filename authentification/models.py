@@ -13,7 +13,6 @@ class Utilisateur(models.Model):
     date_inscription = models.DateField(auto_now_add=True)
     is_active = models.BooleanField(default = True)
     is_admin = models.BooleanField(default = True)
-    
 
 
     class Meta:
@@ -59,6 +58,84 @@ class Profil(models.Model):
     class Meta:
         verbose_name = "Profil"
         ordering = ['user']
+
+
+class Produit(models.Model):
+    codeCIP = models.CharField(max_length=20, unique=True)
+    nom_produit = models.CharField(max_length=150)
+    type_produit = models.CharField()
+    prix_produit = models.DecimalField(max_digits=10, decimal_places=2)
+    nom_laboratoire = models.CharField(max_length=150)
+    date_peremption = models.DateField()
+
+    class Meta:
+        verbose_name = "Produit"
+        ordering = ['nom_produit']
+
+class Categorie(models.Model):
+    nom_categorie = models.CharField(max_length=150, unique=True)
+
+    class Meta:
+        verbose_name = "Categorie"
+        ordering = ['nom_categorie']
+
+class Approvisionnement(models.Model):
+    id_approvisionnement = models.AutoField(primary_key=True)
+    date_approvisionnement = models.DateField(auto_now_add=True)
+    fournisseur = models.CharField(max_length=150)
+    statut_approvisionnement = models.CharField(max_length=50, choices=[('En attente', 'En attente'), ('Terminé', 'Terminé')])
+
+    class Meta:
+        verbose_name = "Approvisionnement"
+        ordering = ['date_approvisionnement']
+
+
+class LigneApprovisionnement(models.Model):
+    date_approvisionnement = models.ForeignKey(Approvisionnement, on_delete=models.CASCADE, related_name='lignes')
+    quantite_produit = models.PositiveIntegerField()
+    
+
+    class Meta:
+        verbose_name = "Ligne Approvisionnement"
+        ordering = ['approvisionnement']
+
+
+class Inventaire(models.Model):
+    id_inventaire = models.AutoField(primary_key=True)
+    date_inventaire = models.DateField(auto_now_add=True)
+    quantite = models.PositiveIntegerField()
+
+    class Meta:
+        verbose_name = "Inventaire"
+        ordering = ['date_inventaire']
+
+    def __str__(self):
+        return f"Inventaire {self.id_inventaire} - {self.date_inventaire}"
+    
+    def initialiser_fiche(self):
+        # Logique pour initialiser la fiche d'inventaire
+        pass
+
+    def comparaison_inventaire(self):
+        # Logique pour comparer l'inventaire
+        pass
+
+class Ligne_commande(models.Model):
+    id_ligne_commande = models.AutoField(primary_key=True)
+    produit = models.ForeignKey(Produit, on_delete=models.CASCADE)
+    quantite = models.PositiveIntegerField()
+    date = models.DateTimeField(auto_now_add=True)
+    prix_unitaire = models.DecimalField(max_digits=10, decimal_places=2)
+
+    class Meta:
+        verbose_name = "Ligne Commande"
+        ordering = ['id_ligne_commande']
+
+
+
+
+
+
 
 
 # class Vendeur(Utilisateur):
