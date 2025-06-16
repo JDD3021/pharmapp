@@ -1,0 +1,28 @@
+
+ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+li{
+    display: inline;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background-color: #83c55d;
+  color: white;
+}
+
+.btn-outline-light:hover{
+  background-color: rgb(255, 255, 255);
+  color: #83c55d;
+}
+.btn-outline-light:checked{
+  background-color: rgb(255, 255, 255);
+  color: #83c55d;
+}
