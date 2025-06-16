@@ -1,30 +1,47 @@
 {% extends 'starter-page.html' %}
 {% load static %}
 
-{% block title %}PharmApp : Assisttant{% endblock %}
+{% block title %}PharmApp : Vendeur{% endblock %}
 
 <!-- La navbar du vendeur -->
 {% block nav %}
 <nav id="navmenu" class="navmenu">
-    <ul>
-      <li><a href="#">Accueil</a></li>
-
-      <li class="dropdown">
-        <a href="#"><span>Ventes</span></a>
-        <ul>
-          <li><a href="#">Gérer les Ventes</a></li>
-          <li><a href="#">Conseiller les Clients</a></li>
-        </ul>
-      </li>
-
-      <li><a href="#">Historique des Transactions</a></li>
-      <li><a href="#">Contact</a></li>
-      <li><a href="#">Se déconnecter</a></li>
-    </ul>
-    <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+  <ul>
+    <li>
+      <a class="btn btn-outline-light" type="button" href="#" onclick="ChangerCouleur()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-circle"
+          viewBox="0 0 16 16">
+          <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+          <path fill-rule="evenodd"
+            d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+        </svg>
+      </a>
+    </li>
+  </ul>
 </nav>
-
 {% endblock %}
+
+
+{% block sidebar %}
+<div class="">
+
+  <!-- Transactions -->
+  <button class="w3-button w3-bar-item" onclick="toggleDropdown('transDropdown')">
+    Gestion des Ventes<i class="fa fa-caret-down"></i>
+  </button>
+  <div id="transDropdown" class="w3-bar-block w3-hide w3-light-grey">
+    <a href="#" class="w3-bar-item w3-button">Gérer les Ventes</a>
+    <a href="#" class="w3-bar-item w3-button">Conseiller les Clients</a>
+  </div>
+
+  <!-- Liens simples -->
+  <a href="#" class="w3-bar-item w3-button">Historique des Transactions</a>
+  <a href="#" class="w3-bar-item w3-button">Contact</a>
+  <a href="#" class="w3-bar-item w3-button">Se déconnecter</a>
+
+</div>
+{% endblock %}
+
 
 <!-- body de la page -->
 {% block content %}
