@@ -20,7 +20,7 @@
   <!-- SIDEBAR -->
   <div class="w3-sidebar w3-bar-block w3-card w3-animate-left" style="display:none" id="mySidebar">
     <button class="btn btn-outline-success " onclick="w3_close()">&times;</button>
-    <a href="#" class="w3-bar-item w3-button">Accueil</a>
+    <a href="{% url 'accueil' %}" class="w3-bar-item w3-button">Accueil</a>
     {% block sidebar %}{% endblock %}
   </div>
 

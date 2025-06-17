@@ -6,9 +6,12 @@ from .models import Utilisateur
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
+from aiohttp.client import request
 
 
-# Create your views here.
+# /: Page d'accueil
+def accueil(request):
+    return render(request, 'index.html')
 
 # inscription/: URL pour s'inscrire
 def inscription(request):

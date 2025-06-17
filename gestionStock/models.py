@@ -1,7 +1,8 @@
 from django.db import models
+from sympy.multipledispatch.conflict import ordering
 
 def gestionStock(self):
-    pass
+        pass
 
 class Produit(models.Model):
     codeCIP = models.CharField(max_length=20, unique=True)
@@ -14,7 +15,6 @@ class Produit(models.Model):
     class Meta:
         verbose_name = "Produit"
         ordering = ['nom_produit']
-
 class Categorie(models.Model):
     nom_categorie = models.CharField(max_length=150, unique=True)
 

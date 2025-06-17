@@ -8,8 +8,8 @@ urlpatterns = [
     # URL pour l'inscription
     path('inscription/', views.inscription, name='inscription'),
 
-    # URL pour la page de test
-    path('index/', views.index, name='index'),
+    # URL pour la page d'accueil
+    path('', views.accueil, name='accueil'),
 
     # URL pour l'espace de travail du docteur
     path('docteur/', views.docteur, name='docteur'),

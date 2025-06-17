@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accueil</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
+          sans-serif;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .header {
+        background-color: aquamarine;
+        padding: 30px;
+        text-align: left;
+        font-size: 15px;
+        display: flex;
+        justify-content: center;
+        align-content: center;
+      }
+
+      ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  display: inline;
+    float: left;
+}
+
+.navbar a {
+  display: block;
+  padding: 8px;
+  background-color: transparent;
+  text-decoration: none;
+  color: white;
+  border-radius: 8px;
+  border-color: white;
+  border: 2px solid;
+  margin: 20px 10px;
+  width: fit-content;
+
+}
+
+.navbar a:hover {
+    background-color: rgb(117, 253, 181);
+    border-color: transparent;
+    width: 100px;
+    height: auto;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.title {
+    color: white;
+    text-align: left;
+    margin: 0px 30px 0px 0px;
+}
+
+.role-buttons a {
+ display: inline-flex;
+  padding: 8px;
+  background-color: transparent;
+  text-decoration: none;
+  color:rgb(123, 255, 184);
+  border-radius: 8px;
+  border-color: rgb(123, 255, 184);
+  border: 2px solid;
+  margin: 10px 10px;
+  width: fit-content;
+
+}
+
+.role-buttons a:hover{
+    background-color: rgb(123, 255, 184);
+    color: white;
+}
+.role-buttons {
+    margin-top: 50px;
+}   
+
+      .row {
+        display: -webkit-box;
+        display: flex;
+        flex: 1;
+      }
+
+      .column {
+        padding: 10px;
+        height: 500px;
+      }
+
+      .column.side {
+        -webkit-flex: 1;
+        -ms-flex: 1;
+        flex: 1;
+      }
+
+
+      .column.middle {
+        -webkit-flex: 2;
+        -ms-flex: 2;
+        flex: 2;
+        text-align: center;
+      }
+
+
+      .footer {
+        background-color: rgb(78, 188, 129);
+        padding: 10px;
+        text-align: center;
+        color: white;
+      }
+      .footer a {
+        color: rgb(123, 255, 184);
+      }
+      @media (max-width: 600px) {
+        .column.side,
+        .column.middle {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="navbar">
+        <ul>
+            <li class="title"><h1>PharmApp</h1></li>
+          <li><a href="#" class="btn-outline-light">Connexion</a></li>
+          <li>
+            <a href="{% url 'inscription' %}" class="btn-outline-light"
+              >Inscription</a
+            >
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="column side">
+      </div>
+      <div class="column middle">
+        <h2 >Bienvenue sur PharmApp</h2>
+        <p>Choisissez votre rôle pour accéder à votre espace personnel :</p>
+
+        <div class="role-buttons">
+          <a href="{% url 'docteur' %}" class="btn-outline-light">Docteur</a>
+          <a href="{% url 'assistant' %}" class="btn-outline-light"
+            >Assistant</a
+          >
+          <a href="{% url 'vendeur' %}" class="btn-outline-light">Vendeur</a>
+          <a href="{% url 'caissier' %}" class="btn-outline-light">Caissier</a>
+          <a href="{% url 'comptable' %}" class="btn-outline-light"
+            >Comptable</a
+          >
+        </div>
+      </div>
+      <div class="column side">
+      </div>
+    </div>
+
+    <div class="footer">
+      <a href="#">Accueil</a> | <a href="#">Contact</a> |
+      <a href="#">Dashboard</a>
+      <p>copyright 2025 - Tout droit réservé - By Edéda B.</p>
+    </div>
+  </body>
+</html>
