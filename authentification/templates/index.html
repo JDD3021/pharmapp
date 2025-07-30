@@ -27,7 +27,7 @@
       }
 
       .header {
-        background-color: aquamarine;
+        background-color: #83c55d;
         padding: 30px;
         text-align: left;
         font-size: 15px;
@@ -62,8 +62,10 @@
       }
 
       .navbar a:hover {
-        background-color: rgb(117, 253, 181);
+        background-color: #83c55d;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         border-color: transparent;
+        border-radius: 8px;
         width: 100px;
         height: auto;
         font-size: 17px;
@@ -81,17 +83,18 @@
         padding: 8px;
         background-color: transparent;
         text-decoration: none;
-        color: rgb(123, 255, 184);
+        color: rgb(20, 180, 95);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         border-radius: 8px;
-        border-color: rgb(123, 255, 184);
-        border: 2px solid;
         margin: 10px 10px;
         width: fit-content;
+        text-align: center;
       }
 
       .role-buttons a:hover {
-        background-color: rgb(123, 255, 184);
+        background-color: #83c55d;
         color: white;
+        font-weight: 600;
       }
       .role-buttons {
         margin-top: 50px;
@@ -126,22 +129,22 @@
         padding: 8px;
         background-color: transparent;
         text-decoration: none;
-        color: rgb(123, 229, 255);
+        color: rgb(29, 39, 54);
         border-radius: 8px;
-        border-color: rgb(123, 229, 255);
-        border: 2px solid;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         margin: 10px 10px;
-        width: fit-content;
+        width: 200px;
       }
 
       .footer {
-        background-color: rgb(78, 188, 129);
+        background-color: #83c55d;
         padding: 10px;
         text-align: center;
         color: white;
       }
       .footer a {
-        color: rgb(123, 255, 184);
+        color:rgb(73, 109, 51);
+        text-decoration: none;
       }
       @media (max-width: 600px) {
         .column.side,
@@ -168,9 +171,7 @@
 
     <div class="row">
       <div class="column side">
-        <h2>Formulaires: </h2>
-        <a href="{% url 'form-categorie' %}" class="btn-outline-primary">Ajouter Une Catégorie</a>
-        <a href="{% url 'form-produit' %}" class="btn-outline-primary">Ajouter Un Produit</a>
+
       </div>
       <div class="column middle">
         <h2>Bienvenue sur PharmApp</h2>
@@ -187,6 +188,13 @@
             >Comptable</a
           >
         </div>
+                <h3>Formulaires</h3>
+        <a href="{% url 'form-categorie' %}" class="btn-outline-primary"
+          >Ajouter Une Catégorie</a
+        >
+        <a href="{% url 'form-produit' %}" class="btn-outline-primary"
+          >Ajouter Un Produit</a
+        >
       </div>
       <div class="column side"></div>
     </div>

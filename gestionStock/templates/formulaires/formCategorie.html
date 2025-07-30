@@ -1,15 +1,89 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PharmApp: Catégorie</title>
-</head>
-<body>
-    <h3>Formulaire d'ajout d'une nouvelle catégorie</h3>
-    <form action="{% url 'form-categorie' %}" method="POST">
-        {% csrf_token %}
-        {{ form }}
-    </form>
-</body>
-</html>
+{% extends 'base.html' %} {% load static %} {% block title %}PharmApp:
+Produit{% endblock %} 
+{% block extra_css %}
+<style>
+.content-form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 0;
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  background-color:rgb(234, 247, 238);
+  padding: 30px;
+  border-radius: 8px;
+  width: 450px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.formulaire label {
+  font-weight: 600;
+  margin-top: 15px;
+  width: 150px;
+}
+
+.formulaire input,
+.formulaire select {
+  margin-top: 5px;
+  margin-bottom: 15px;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  width: 230px;
+}
+.formulaire .bouton{
+  width: 400px;
+  font-weight: 500;
+  font-size: 17px;
+}
+</style>
+{% endblock %}
+
+<!-- La navbar du Docteur -->
+{% block nav %}
+<nav id="navmenu" class="navmenu">
+  <ul>
+    <li>
+      <a
+        class="btn btn-outline-light"
+        type="button"
+        href="#"
+        onclick="ChangerCouleur()"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="currentColor"
+          class="bi bi-person-circle"
+          viewBox="0 0 16 16"
+        >
+          <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+          <path
+            fill-rule="evenodd"
+            d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"
+          />
+        </svg>
+      </a>
+    </li>
+  </ul>
+</nav>
+{% endblock %} {% block content %}
+<h3 class="text-center mt-3 mb-2 text-success">Formulaire d'ajout d'un nouveau produit</h3>
+<div class="content-form">
+  <form
+    class="formulaire"
+    action="{% url 'form-produit' %}"
+    method="POST"
+  >
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input class="btn btn-primary mt-2 bouton" type="submit" value="Ajouter" />
+  </form>
+</div>
+
+
+{% endblock %}

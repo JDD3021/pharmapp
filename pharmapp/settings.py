@@ -24,13 +24,17 @@ SECRET_KEY = 'django-insecure--(0ye37kqtc-(cxz6)crx)2j5_7^9wyp7hk_ng!92+e*-+dg1x
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'cf75-2c0f-f0f8-807-e600-b1f6-5583-77d3-a715.ngrok-free.app',
+     '127.0.0.1',
+]
 
 # Application definition
 
 INSTALLED_APPS = [
     'authentification',
     'gestionStock',
+    'django_bootstrap5',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -54,7 +58,7 @@ ROOT_URLCONF = 'pharmapp.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

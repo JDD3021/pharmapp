@@ -1,8 +1,6 @@
 from django.contrib import admin
 from django.urls import path
 from authentification import views
-from django.contrib.auth.views import LoginView, LogoutView
-
 
 urlpatterns = [
     # URL pour l'inscription
@@ -10,6 +8,9 @@ urlpatterns = [
 
     # URL pour la page d'accueil
     path('', views.accueil, name='accueil'),
+    
+    # URL pour la page d'erreur404
+    path('erreur404/', views.erreur, name='erreur404'),
 
     # URL pour l'espace de travail du docteur
     path('docteur/', views.docteur, name='docteur'),

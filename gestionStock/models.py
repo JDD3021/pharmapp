@@ -12,31 +12,48 @@ class Categorie(models.Model):
         ordering = ['nom_categorie']
 
     def __str__(self):
-        return f"nom: {self.nom_categorie}, type: {self.type_ }" 
+        return f"{self.nom_categorie}"
     
-    
+
+
 class Produit(models.Model):
+    TYPE_CHOICES = [
+        ("injectable", "Injectable"),
+        ("buvable", "Buvable"),
+        ("topique", "Topique (crème, pommade)"),
+        ("ophtalmique", "Ophtalmique"),
+        ("otique", "Otiques"),
+        ("inhalable", "Inhalable"),
+        ("vitamine", "Vitamine / Complément"),
+        ("cosmetique", "Cosmétique / Hygiène"),
+        ("materiel", "Matériel médical"),
+    ]
+
     codeCIP = models.CharField(max_length=20, unique=True)
     nom_produit = models.CharField(max_length=150)
-    type_produit = models.CharField()
-    prix_produit = models.DecimalField(max_digits=10, decimal_places=2)
-    nom_laboratoire = models.CharField(max_length=150)
+    type_produit = models.CharField(max_length=50, choices=TYPE_CHOICES)
+    nom_laboratoire = models.CharField(max_length=150, blank=True)
     date_peremption = models.DateField()
-    # Relation many-to-one entre Produit et Categorie
+
+    prix_achat = models.DecimalField(max_digits=10, decimal_places=2)
+    prix_vente = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+
+    stock_initial = models.PositiveIntegerField(default=1)
+    stock_minimum = models.PositiveIntegerField(default=1)
+    emplacement = models.CharField(max_length=100, blank=True)
+
+    # Relation Produit -> Categorie (ManyToOne)
     categorie = models.ForeignKey(Categorie, on_delete=models.CASCADE)
 
     class Meta:
         verbose_name = "Produit"
-        ordering = ['nom_produit']
-        
-    def ajouter_produit(self, codeCIP, nom, type, prix, nom_lab, date, categorie):
-        produit = self.objects.create(codeCIP = codeCIP, nom_produit = nom, type_produit = type, prix_produit = prix, nom_laboratoire = nom_lab, date_peremption = date, categorie = categorie)
-        produit.save()
-        return produit
-        
-    
+        ordering = ['id']
+
     def __str__(self):
-        return f"nom: {self.nom_categorie}, type: {self.type_produit}"     
-    
+        return f"{self.nom_produit} ({self.codeCIP})"
 
+    def est_en_alerte(self):
+        return self.stock_initial <= self.stock_minimum
 
+    def est_perime(self):
+        return self.date_peremption < date.today()
