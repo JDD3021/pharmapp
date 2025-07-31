@@ -14,7 +14,7 @@ from django.views.decorators.csrf import csrf_exempt
 # /: Page d'accueil
 @csrf_exempt
 def accueil(request):
-    return render(request, 'index.html')
+    return render(request, 'accueil.html')
 
 # erreur404/: Page d'erreur
 def erreur(request):

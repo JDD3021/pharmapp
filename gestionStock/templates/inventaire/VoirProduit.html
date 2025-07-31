@@ -1,0 +1,68 @@
+{% extends 'base.html' %} {% load static %} 
+{% block title %}
+PharmApp: Docteur
+{%endblock %}
+
+<!-- La navbar du Docteur -->
+{% block nav %}
+<nav id="navmenu" class="navmenu">
+  <ul>
+    <li>
+      <a
+        class="btn btn-outline-light"
+        type="button"
+        href="#"
+        onclick="ChangerCouleur()"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="currentColor"
+          class="bi bi-person-circle"
+          viewBox="0 0 16 16"
+        >
+          <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+          <path
+            fill-rule="evenodd"
+            d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"
+          />
+        </svg>
+      </a>
+    </li>
+  </ul>
+</nav>
+{% endblock %} {% block content %} {% for produit in produit %}
+<div class="container mt-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-success text-white">
+      <h4>
+        <i class="bi bi-capsule me-2"></i>Détails du produit : 
+        {{ produit.nom_produit }}
+      </h4>
+    </div>
+    <div class="card-body">
+      <p><strong>Code CIP :</strong> {{ produit.codeCIP }}</p>
+      <p><strong>Type :</strong> {{ produit.type_produit }}</p>
+      <p><strong>Prix d'achat :</strong> {{ produit.prix_achat }} CFA</p>
+      <p><strong>Prix de vente :</strong> {{ produit.prix_vente }} CFA</p>
+      <p><strong>Laboratoire :</strong> {{ produit.nom_laboratoire }}</p>
+      <p><strong>Stock initial :</strong> {{ produit.stock_initial }}</p>
+      <p><strong>Stock minimum :</strong> {{ produit.stock_minimum }}</p>
+      <p><strong>Emplacement :</strong> {{ produit.emplacement }}</p>
+      <p><strong>Catégorie :</strong> {{ produit.categorie.nom_categorie }}</p>
+    </div>
+    <div class="card-footer text-center">
+      <a href="{% url 'liste-produits' %}" class="btn btn-outline-secondary"
+        >Retour à l’inventaire</a
+      >
+      <a href="{% url 'modifier-produit' produit.id %}" class="btn btn-outline-warning"
+        >Modifier</a
+      >
+      <a href="{% url 'supprimer-produit' produit.id %}" class="btn btn-outline-danger"
+        >Supprimer</a
+      >
+    </div>
+  </div>
+</div>
+{% endfor %} {% endblock %}

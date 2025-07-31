@@ -91,8 +91,8 @@ Docteur{% endblock %}
                             <th scope="col">Categorie</th>
                             <th scope="col">Nom de laboratoire</th>
                             <th scope="col">Prix (Francs CFA)</th>
-                            <th scope="col">Date de péremption</th>
-                            <th scope="col">Statut</th>
+                            <th scope="col">Quantité en stock</th>
+                            <th scope="col">Etat du stock</th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
@@ -109,26 +109,26 @@ Docteur{% endblock %}
                                 <span class="badge bg-info">{{ produit.categorie }}</span>
                             </td>
                             <td>{{ produit.nom_laboratoire }}</td>
-                            <td class="fw-semibold">{{ produit.prix_produit }}</td>
-                            <td>{{ produit.date_peremption|date:"d/m/Y" }}</td>
+                            <td class="fw-semibold">{{ produit.prix_vente }}</td>
+                            <td>{{ produit.stock_initial }}</td>
                             <td>
-                                {% if produit.date_peremption <= date_aujourdhui %}
-                                <span class="badge bg-danger">🛑 Expiré</span>
+                                {% if produit.stock_initial <= produit.stock_minimum %}
+                                <span class="badge bg-danger">🛑 faible</span>
                                 {% else %}
                                 <span class="badge bg-success">✅ OK</span>
                                 {% endif %}
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
-                                    <button type="button" class="btn btn-outline-primary" title="Voir détails">
+                                    <a type="button" href="{% url "voir_produit" produit.id %}" class="btn btn-outline-primary" title="Voir détails">
                                         <i class="bi bi-eye"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-outline-warning" title="Modifier">
+                                    </a>
+                                    <a href="{% url 'modifier-produit' produit.id %}" type="button" class="btn btn-outline-warning" title="Modifier">
                                         <i class="bi bi-pencil"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-outline-danger" title="Supprimer" onclick="confirmDelete({{ produit.id }})">
+                                    </a>
+                                    <a href="{% url 'supprimer-produit' produit.id %}" class="btn btn-outline-danger" title="Supprimer" onclick="confirmDelete({{ produit.id }})">
                                         <i class="bi bi-trash"></i>
-                                    </button>
+                                    </a>
                                 </div>
                             </td>
                         </tr>

@@ -305,6 +305,15 @@
     </style>
   </head>
   <body>
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show mt-2" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
     <!-- Header -->
     <header class="main-header">
       <div class="container-fluid">
@@ -434,8 +443,8 @@
                   <li>
                     <a class="dropdown-item" href="{% url 'liste-produits' %}">Tous les médicaments</a>
                   </li>
-                  <li><a class="dropdown-item" href="#">Stock faible</a></li>
-                  <li><a class="dropdown-item" href="#">Périmés</a></li>
+                  <li><a class="dropdown-item" href="{% url 'liste-produits-stf' %}">Stock faible</a></li>
+                  <li><a class="dropdown-item" href="{% url 'liste-produits-prm' %}">Périmés</a></li>
                   <li><hr class="dropdown-divider" /></li>
                   <li>
                     <a class="dropdown-item" href="{% url 'form-produit' %}">Ajouter médicament</a>
@@ -823,7 +832,8 @@
     <!-- Footer -->
     <footer class="main-footer">
       <div class="container-fluid">
-        <p class="mb-0">&copy; 2025 PharmaGest - Développé par Edéda</p>
+        <p class="mb-0">&copy; 2025 PharmApp - Développé par Edéda BLEOUSSI & Zariétou OURO-SAMA</p>
+        <p class="mb-0">Projet Professionnel Etudiant (PPE 301)</p>
       </div>
     </footer>
 

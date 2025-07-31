@@ -44,7 +44,7 @@
                                 <div class="col-md-6">
                                     <label for="id_codecip" class="form-label fw-medium">
                                         <i class="bi bi-upc-scan text-info me-1"></i>
-                                        {{ form.codecip.label }} *
+                                        {{ form.codeCIP.label }} *
                                     </label>
                                     {% bootstrap_field form.codeCIP show_label=false %}
                                     <div class="form-text">code d'identification du produit</div>
@@ -216,8 +216,8 @@
                 <div class="card-body">
                     <div class="d-grid gap-2">
                         <button type="submit" form="productForm" class="btn btn-success btn-lg">
-                            <i class="bi bi-plus-circle me-2"></i>
-                            Ajouter le produit
+                            <i class="bi bi-save me-2"></i>
+                            Enregistrer le produit
                         </button>
                         <button type="button" class="btn btn-outline-secondary" onclick="resetForm()">
                             <i class="bi bi-arrow-clockwise me-2"></i>

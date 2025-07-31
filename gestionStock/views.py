@@ -1,18 +1,20 @@
 from datetime import date
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from .forms import CategorieForm, ProduitForm
 from .models import Categorie, Produit
 from django.views.decorators.csrf import csrf_exempt
 from aiohttp.client import request
-@csrf_exempt
+from django.contrib import messages
+
+
 def erreur404(request):
     return render(request, "erreur404.html")
 
-@csrf_exempt
+
 def reussite(request):
     return render(request, "reussite.html")
 
-@csrf_exempt
+
 def get_categorie(request):
     if request.method == "POST":
         form = CategorieForm(request.POST)
@@ -90,5 +92,47 @@ def afficher_produits(request):
     
     return render(request, "inventaire/ListeProduits.html", {
         "produits":produits,
+        "date_aujourdhui":date_aujourdhui
+    })
+    
+def afficher_produits_prm(request):
+    date_aujourdhui = date.today()
+    produits = Produit.objects.filter(date_peremption__lt=date_aujourdhui)
+        
+    return render(request, "inventaire/ProduitsPerimes.html", {
+        "produits":produits,
+        "date_aujourdhui":date_aujourdhui
+    })
+    
+def afficher_produits_stf(request):
+    date_aujourdhui = date.today()
+    produits = Produit.objects.all()
+        
+    return render(request, "inventaire/ListeStockFaible.html", {
+        "produits":produits,
+        "date_aujourdhui":date_aujourdhui
+    })
+    
+def voir_produit(request, ID):
+    date_aujourdhui = date.today()
+    produit = Produit.objects.filter(id=ID)
+    
+    return render(request, "inventaire/VoirProduit.html", {
+        "produit":produit,
+        "date_aujourdhui":date_aujourdhui
+    })
+    
+def supprimer_produit(request, produit_id):
+    produit = get_object_or_404(Produit, id=produit_id)
+    produit.delete()
+    messages.success(request, f"Le produit « {produit.nom_produit} » a bien été supprimé.")
+    return redirect('liste-produits')  
+
+def modifier_produit(request, produit_id):
+    date_aujourdhui = date.today()
+    produit = Produit.objects.filter(id=produit_id)
+    
+    return render(request, "inventaire/VoirProduit.html", {
+        "produit":produit,
         "date_aujourdhui":date_aujourdhui
     })
