@@ -2,8 +2,6 @@ from datetime import date
 from django.shortcuts import get_object_or_404, render, redirect
 from .forms import CategorieForm, ProduitForm
 from .models import Categorie, Produit
-from django.views.decorators.csrf import csrf_exempt
-from aiohttp.client import request
 from django.contrib import messages
 
 
@@ -29,10 +27,6 @@ def get_categorie(request):
     
     return render(request, "formulaires/formCategorie.html", {"form": form})
 
-
-from django.shortcuts import render, redirect
-from .forms import ProduitForm
-from .models import Produit
 
 def get_produit(request):
     if request.method == "POST":
