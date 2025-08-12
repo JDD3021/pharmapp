@@ -32,6 +32,7 @@ ALLOWED_HOSTS = [
 # Application definition
 
 INSTALLED_APPS = [
+    'GestionVente',
     'authentification',
     'gestionStock',
     'django_bootstrap5',

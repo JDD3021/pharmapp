@@ -1,0 +1,551 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% load django_bootstrap5 %} 
+{% block title %}Ajouter un produit - PharmApp{% endblock %} 
+{% block content %}
+<div class="fade-in">
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold text-dark mb-1">
+        <i class="bi bi-plus-circle text-success me-2"></i>
+        Nouvelle vente
+      </h2>
+      {% comment %}
+      <p class="text-muted mb-0">
+        Enregistrez un nouveau médicament dans votre inventaire
+      </p>
+    </div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+          <a href="#" class="text-decoration-none">Tableau de bord</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a href="#" class="text-decoration-none">Inventaire</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+          Ajouter produit
+        </li>
+      </ol>
+    </nav>
+    {% endcomment %}
+  </div>
+
+  <div class="row">
+
+    <h4>Ajouter une nouvelle commande :</h4>
+    <h5>La date</h5>
+    <h5>Le client</h5>
+    <ul>
+        <li>ligne commande 1 (produit 1)</li>
+        <li>ligne commande 2 (produit 2)</li>
+        <li>ligne commande 3 (produit 3)</li>
+        <li>...</li>
+    </ul>
+    {% comment %} <div class="col-lg-8">
+      <form method="post" enctype="multipart/form-data" id="productForm">
+        {% csrf_token %}
+        <!-- main form card -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-white border-0 pb-0">
+            <h5 class="fw-semibold mb-0">
+              <i class="bi bi-info-circle text-primary me-2"></i>
+              informations générales
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <!-- code cip -->
+              <div class="col-md-6">
+                <label for="id_codecip" class="form-label fw-medium">
+                  <i class="bi bi-upc-scan text-info me-1"></i>
+                  {{ form.codeCIP.label }} *
+                </label>
+                {% bootstrap_field form.codeCIP show_label=false %}
+                <div class="form-text">code d'identification du produit</div>
+              </div>
+
+              <!-- nom du produit -->
+              <div class="col-md-6">
+                <label for="id_nom_produit" class="form-label fw-medium">
+                  <i class="bi bi-capsule text-success me-1"></i>
+                  {{ form.nom_produit.label }} *
+                </label>
+                {% bootstrap_field form.nom_produit show_label=false %}
+                <div class="form-text">nom commercial du médicament</div>
+              </div>
+
+              <!-- forme pharmaceutique -->
+              <div class="col-md-6">
+                <label for="id_type_produit" class="form-label fw-medium">
+                  <i class="bi bi-tablet text-warning me-1"></i>
+                  {{ form.type_produit.label }} *
+                </label>
+                {% bootstrap_field form.type_produit show_label=false %}
+              </div>
+
+              <!-- laboratoire -->
+              <div class="col-md-6">
+                <label for="id_nom_laboratoire" class="form-label fw-medium">
+                  <i class="bi bi-building text-primary me-1"></i>
+                  {{ form.nom_laboratoire.label }}
+                </label>
+                {% bootstrap_field form.nom_laboratoire show_label=false %}
+              </div>
+
+              <!-- catégorie -->
+              <div class="col-md-12">
+                <label for="id_categorie" class="form-label fw-medium">
+                  <i class="bi bi-tags text-secondary me-1"></i>
+                  {{ form.categorie.label }} *
+                </label>
+                {% bootstrap_field form.categorie show_label=false %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- pricing & stock card -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-white border-0 pb-0">
+            <h5 class="fw-semibold mb-0">
+              <i class="bi bi-cash-stack text-success me-2"></i>
+              prix et stock
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <!-- prix d'achat -->
+              <div class="col-md-4">
+                <label for="id_prix_achat" class="form-label fw-medium">
+                  <i class="bi bi-cart-plus text-primary me-1"></i>
+                  {{ form.prix_achat.label }} *
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text">cfa</span>
+                  {% bootstrap_field form.prix_achat show_label=false %}
+                </div>
+              </div>
+
+              <!-- prix de vente -->
+              <div class="col-md-4">
+                <label for="id_prix_vente" class="form-label fw-medium">
+                  <i class="bi bi-cash text-success me-1"></i>
+                  {{ form.prix_vente.label }}
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text">cfa</span>
+                  {% bootstrap_field form.prix_vente show_label=false %}
+                </div>
+              </div>
+
+              <!-- marge calculée -->
+              <div class="col-md-4">
+                <label for="marge" class="form-label fw-medium">
+                  <i class="bi bi-percent text-info me-1"></i>
+                  marge (%)
+                </label>
+                <div class="input-group">
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="marge"
+                    name="marge"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    readonly
+                  />
+                  <span class="input-group-text">%</span>
+                </div>
+                <div class="form-text">calculée automatiquement</div>
+              </div>
+
+              <!-- stock initial -->
+              <div class="col-md-4">
+                <label for="id_stock_initial" class="form-label fw-medium">
+                  <i class="bi bi-box-seam text-warning me-1"></i>
+                  {{ form.stock_initial.label }} *
+                </label>
+                {% bootstrap_field form.stock_initial show_label=false %}
+              </div>
+
+              <!-- stock minimum -->
+              <div class="col-md-4">
+                <label for="id_stock_minimum" class="form-label fw-medium">
+                  <i class="bi bi-exclamation-triangle text-danger me-1"></i>
+                  {{ form.stock_minimum.label }} *
+                </label>
+                {% bootstrap_field form.stock_minimum show_label=false %}
+                <div class="form-text">
+                  seuil d'alerte pour le réapprovisionnement
+                </div>
+              </div>
+
+              <!-- emplacement -->
+              <div class="col-md-4">
+                <label for="id_emplacement" class="form-label fw-medium">
+                  <i class="bi bi-geo-alt text-secondary me-1"></i>
+                  {{ form.emplacement.label }}
+                </label>
+                {% bootstrap_field form.emplacement show_label=false %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- dates card -->
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-0 pb-0">
+            <h5 class="fw-semibold mb-0">
+              <i class="bi bi-calendar-check text-warning me-2"></i>
+              dates et validité
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <!-- date de péremption -->
+              <div class="col-md-6">
+                <label for="id_date_peremption" class="form-label fw-medium">
+                  <i class="bi bi-calendar-x text-danger me-1"></i>
+                  {{ form.date_peremption.label }} *
+                </label>
+                {% bootstrap_field form.date_peremption show_label=false %}
+                <div class="form-text">date limite de validité du produit</div>
+              </div>
+
+              <!-- espace pour d'autres informations -->
+              <div class="col-md-6">
+                <div class="alert alert-info">
+                  <i class="bi bi-info-circle me-2"></i>
+                  <strong>information :</strong> vérifiez que la date de
+                  péremption est correcte avant l'ajout du produit.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div> {% endcomment %}
+
+    <!-- Sidebar with actions and preview -->
+
+    <div class="col-lg-4">
+      <!-- Actions Card -->
+      <div class="card border-0 shadow-sm mb-4 sticky-top" style="top: 100px">
+        <div class="card-header bg-success text-white">
+          <h6 class="fw-semibold mb-0">
+            <i class="bi bi-check-circle me-2"></i>
+            Actions
+          </h6>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <button
+              type="submit"
+              form="productForm"
+              class="btn btn-success btn-lg"
+            >
+              <i class="bi bi-save me-2"></i>
+              Enregistrer la commande
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              onclick="resetForm()"
+            >
+              <i class="bi bi-arrow-clockwise me-2"></i>
+              Annuler la commande
+            </button>
+            <a
+              href="{% url 'historique-vente' %}"
+              class="btn btn-outline-primary"
+            >
+              <i class="bi bi-list me-2"></i>
+              Voir l'historique de ventes
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Tips Card -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-light">
+          <h6 class="fw-semibold mb-0 text-dark">
+            <i class="bi bi-lightbulb text-warning me-2"></i>
+            Conseils rapides
+          </h6>
+        </div>
+        <div class="card-body">
+          <div class="small">
+            <div class="d-flex align-items-start mb-3">
+              <i class="bi bi-check-circle text-success me-2 mt-1"></i>
+              <div>
+                <strong>Code CIP :</strong> Code unique d'identification du
+                produit pharmaceutique
+              </div>
+            </div>
+            <div class="d-flex align-items-start mb-3">
+              <i class="bi bi-check-circle text-success me-2 mt-1"></i>
+              <div>
+                <strong>Stock minimum :</strong> Définissez un seuil pour
+                recevoir des alertes
+              </div>
+            </div>
+            <div class="d-flex align-items-start mb-3">
+              <i class="bi bi-check-circle text-success me-2 mt-1"></i>
+              <div>
+                <strong>Date de péremption :</strong> Vérifiez toujours avant
+                l'ajout
+              </div>
+            </div>
+            <div class="d-flex align-items-start">
+              <i class="bi bi-check-circle text-success me-2 mt-1"></i>
+              <div>
+                <strong>Catégorie :</strong> Classez vos produits pour une
+                meilleure organisation
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .text-purple {
+    color: #8b5cf6 !important;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--bs-success);
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+  }
+
+  .card {
+    transition: all 0.2s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn {
+    transition: all 0.2s ease;
+  }
+
+  .form-check-input:checked {
+    background-color: var(--bs-success);
+    border-color: var(--bs-success);
+  }
+
+  .breadcrumb-item + .breadcrumb-item::before {
+    color: #6c757d;
+  }
+
+  .input-group-text {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+  }
+
+  .input-group .form-control {
+    border-left: none;
+  }
+
+  .input-group .form-control:focus {
+    border-left: none;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Calcul automatique de la marge
+    const prixAchat = document.getElementById("id_prix_achat");
+    const prixVente = document.getElementById("id_prix_vente");
+    const marge = document.getElementById("marge");
+
+    function calculateMarge() {
+      const achat = parseFloat(prixAchat.value) || 0;
+      const vente = parseFloat(prixVente.value) || 0;
+
+      if (achat > 0 && vente > 0) {
+        const margeCalculee = (((vente - achat) / achat) * 100).toFixed(2);
+        marge.value = margeCalculee;
+
+        // Indication visuelle de la marge
+        if (margeCalculee < 10) {
+          marge.className = "form-control text-danger";
+        } else if (margeCalculee < 20) {
+          marge.className = "form-control text-warning";
+        } else {
+          marge.className = "form-control text-success";
+        }
+      } else {
+        marge.value = "";
+        marge.className = "form-control";
+      }
+    }
+
+    if (prixAchat && prixVente) {
+      prixAchat.addEventListener("input", calculateMarge);
+      prixVente.addEventListener("input", calculateMarge);
+    }
+
+    // Validation de la date de péremption
+    const datePeremption = document.getElementById("id_date_peremption");
+    if (datePeremption) {
+      datePeremption.addEventListener("change", function () {
+        const selectedDate = new Date(this.value);
+        const today = new Date();
+
+        if (selectedDate <= today) {
+          showNotification(
+            "Attention: La date de péremption est déjà passée ou est aujourd'hui!",
+            "warning"
+          );
+          this.classList.add("is-invalid");
+        } else {
+          this.classList.remove("is-invalid");
+        }
+      });
+    }
+
+    // Validation en temps réel
+    const form = document.getElementById("productForm");
+    const requiredFields = [
+      "id_codeCIP",
+      "id_nom_produit",
+      "id_type_produit",
+      "id_prix_achat",
+      "id_stock_initial",
+      "id_stock_minimum",
+      "id_date_peremption",
+      "id_categorie",
+    ];
+
+    requiredFields.forEach((fieldId) => {
+      const field = document.getElementById(fieldId);
+      if (field) {
+        field.addEventListener("blur", function () {
+          if (!this.value.trim()) {
+            this.classList.add("is-invalid");
+          } else {
+            this.classList.remove("is-invalid");
+          }
+        });
+      }
+    });
+
+    // Validation du stock minimum
+    const stockInitial = document.getElementById("id_stock_initial");
+    const stockMinimum = document.getElementById("id_stock_minimum");
+
+    if (stockInitial && stockMinimum) {
+      function validateStock() {
+        const initial = parseInt(stockInitial.value) || 0;
+        const minimum = parseInt(stockMinimum.value) || 0;
+
+        if (minimum > initial && initial > 0) {
+          showNotification(
+            "Le stock minimum ne peut pas être supérieur au stock initial",
+            "warning"
+          );
+          stockMinimum.classList.add("is-invalid");
+        } else {
+          stockMinimum.classList.remove("is-invalid");
+        }
+      }
+
+      stockInitial.addEventListener("input", validateStock);
+      stockMinimum.addEventListener("input", validateStock);
+    }
+
+    // Soumission du formulaire
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        let isValid = true;
+
+        // Validation finale
+        requiredFields.forEach((fieldId) => {
+          const field = document.getElementById(fieldId);
+          if (field && !field.value.trim()) {
+            field.classList.add("is-invalid");
+            isValid = false;
+          }
+        });
+
+        if (!isValid) {
+          e.preventDefault();
+          showNotification(
+            "Veuillez remplir tous les champs obligatoires",
+            "danger"
+          );
+
+          // Focus sur le premier champ invalide
+          const firstInvalid = document.querySelector(".is-invalid");
+          if (firstInvalid) {
+            firstInvalid.focus();
+          }
+        }
+      });
+    }
+  });
+
+  function resetForm() {
+    const form = document.getElementById("productForm");
+    if (form) {
+      form.reset();
+      document
+        .querySelectorAll(".is-invalid")
+        .forEach((el) => el.classList.remove("is-invalid"));
+      document.getElementById("marge").value = "";
+      document.getElementById("marge").className = "form-control";
+      showNotification("Formulaire réinitialisé", "info");
+    }
+  }
+
+  // Fonction d'aide pour les notifications
+  function showNotification(message, type = "success") {
+    // Supprimer les notifications existantes
+    document
+      .querySelectorAll(".notification-toast")
+      .forEach((el) => el.remove());
+
+    const notification = document.createElement("div");
+    notification.className = `alert alert-${type} alert-dismissible fade show position-fixed notification-toast`;
+    notification.style.cssText =
+      "top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 400px;";
+    notification.innerHTML = `
+        <i class="bi bi-${
+          type === "success"
+            ? "check-circle"
+            : type === "danger"
+            ? "exclamation-triangle"
+            : type === "warning"
+            ? "exclamation-triangle"
+            : "info-circle"
+        } me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+
+    document.body.appendChild(notification);
+
+    // Auto-dismiss après 5 secondes
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.classList.remove("show");
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.remove();
+          }
+        }, 150);
+      }
+    }, 5000);
+  }
+</script>
+{% endblock %}

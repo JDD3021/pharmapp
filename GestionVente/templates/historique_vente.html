@@ -1,0 +1,324 @@
+{% extends 'base.html' %} 
+{% load static %} 
+{% block title %}PharmApp:
+Docteur{% endblock %} 
+
+<!-- La navbar du Docteur -->
+{% block nav %}
+<nav id="navmenu" class="navmenu">
+  <ul>
+    <li>
+      <a
+        class="btn btn-outline-light"
+        type="button"
+        href="#"
+        onclick="ChangerCouleur()"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="currentColor"
+          class="bi bi-person-circle"
+          viewBox="0 0 16 16"
+        >
+          <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+          <path
+            fill-rule="evenodd"
+            d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"
+          />
+        </svg>
+      </a>
+    </li>
+  </ul>
+</nav>
+{% endblock %} 
+
+{% block content %}
+<div class="fade-in">
+<div class="container-fluid px-4">
+    <!-- Welcome Card -->
+    <div class="welcome-card">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="fw-bold mb-2">Historique des ventes</h2>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <small class="opacity-75 d-block">Aujourd'hui</small>
+                <span class="fw-semibold" id="currentDate"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau des produits -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="fw-semibold mb-0 text-success">
+                        <i class="bi bi-box-seam me-2"></i>
+                        Listes des ventes
+                    </h5>
+                </div>
+                <div class="col-md-6">
+                    <div class="row g-2">
+                        <div class="col-md-8">
+                            <div class="position-relative">
+                                <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                                <input type="text" class="form-control ps-5" id="searchInput" placeholder="Rechercher par nom, code, laboratoire...">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="statusFilter">
+                                <option value="">Tous les statuts</option>
+                                <option value="valide">Valides</option>
+                                <option value="expire">Expirés</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-success table-striped-columns table-hover mb-0" id="produitsTable">
+                    <thead class="table-success">
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Code CIP</th>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Categorie</th>
+                            <th scope="col">Nom de laboratoire</th>
+                            <th scope="col">Prix (Francs CFA)</th>
+                            <th scope="col">Quantité en stock</th>
+                            <th scope="col">Etat du stock</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        Vide
+                        {% comment %} {% for produit in produits %}
+                        <tr data-status="{% if produit.date_peremption <= date_aujourdhui %}expire{% else %}valide{% endif %}">
+                            <th scope="row">{{ produit.id }}</th>
+                            <td>{{ produit.codeCIP }}</td>
+                            <td class="fw-medium">{{ produit.nom_produit }}</td>
+                            <td>
+                                <span class="badge bg-secondary">{{ produit.type_produit }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ produit.categorie }}</span>
+                            </td>
+                            <td>{{ produit.nom_laboratoire }}</td>
+                            <td class="fw-semibold">{{ produit.prix_vente }}</td>
+                            <td>{{ produit.stock_initial }}</td>
+                            <td>
+                                {% if produit.stock_initial <= produit.stock_minimum %}
+                                <span class="badge bg-danger">🛑 faible</span>
+                                {% else %}
+                                <span class="badge bg-success">✅ OK</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a type="button" href="{% url "voir_produit" produit.id %}" class="btn btn-outline-primary" title="Voir détails">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'modifier-produit' produit.id %}" type="button" class="btn btn-outline-warning" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'supprimer-produit' produit.id %}" class="btn btn-outline-danger" title="Supprimer" onclick="confirmDelete({{ produit.id }})">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="10" class="text-center py-4">
+                                <div class="text-muted">
+                                    <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                                    <p class="mb-0">Aucun produit trouvé</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %} {% endcomment %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calcul des statistiques
+    const rows = document.querySelectorAll('#produitsTable tbody tr[data-status]');
+    let totalProduits = rows.length;
+    let produitsValides = 0;
+    let produitsExpires = 0;
+    let laboratoires = new Set();
+    
+    rows.forEach(row => {
+        const status = row.getAttribute('data-status');
+        const laboratoire = row.cells[5].textContent.trim();
+        
+        if (status === 'valide') {
+            produitsValides++;
+        } else if (status === 'expire') {
+            produitsExpires++;
+        }
+        
+        if (laboratoire) {
+            laboratoires.add(laboratoire);
+        }
+    });
+    
+    // Mise à jour des statistiques
+    document.getElementById('totalProduits').textContent = totalProduits;
+    document.getElementById('produitsValides').textContent = produitsValides;
+    document.getElementById('produitsExpires').textContent = produitsExpires;
+    document.getElementById('nombreLaboratoires').textContent = laboratoires.size;
+    
+    // Alerte si produits expirés
+    if (produitsExpires > 0) {
+        showNotification(`Attention: ${produitsExpires} produit(s) expiré(s) détecté(s)!`, 'warning');
+    }
+    
+    // Fonction de recherche
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    
+    function filterTable() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const statusValue = statusFilter.value;
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const status = row.getAttribute('data-status');
+            
+            const matchesSearch = text.includes(searchTerm);
+            const matchesStatus = !statusValue || status === statusValue;
+            
+            row.style.display = matchesSearch && matchesStatus ? '' : 'none';
+        });
+    }
+    
+    searchInput.addEventListener('input', filterTable);
+    statusFilter.addEventListener('change', filterTable);
+    
+    // Date actuelle
+    const dateElement = document.getElementById('currentDate');
+    if (dateElement) {
+        const today = new Date();
+        const options = { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        };
+        dateElement.textContent = today.toLocaleDateString('fr-FR', options);
+    }
+});
+
+// Fonction de confirmation de suppression
+function confirmDelete(productId) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) {
+        // Ici vous pouvez ajouter l'URL de suppression Django
+        showNotification('Produit supprimé avec succès!', 'success');
+    }
+}
+
+// Fonction d'export
+function exportData() {
+    showNotification('Export en cours...', 'info');
+    // Logique d'export à implémenter
+}
+
+// Fonction d'impression
+function printTable() {
+    window.print();
+}
+
+// Fonction de notification
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+</script>
+
+<style>
+    .stat-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .table-responsive {
+        border-radius: 0.5rem;
+    }
+    
+    .btn-group-sm .btn {
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .fade-in {
+        animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .welcome-card {
+        background: linear-gradient(135deg, #059669, #047857);
+        color: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        border: 1px solid #e5e7eb;
+    }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .stat-icon.success { background: #059669; }
+    .stat-icon.info { background: #3b82f6; }
+    .stat-icon.warning { background: #f59e0b; }
+    .stat-icon.purple { background: #8b5cf6; }
+</style>
+</div>
+{% endblock %}
+{% block footer %} {% endblock %}
