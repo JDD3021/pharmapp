@@ -1,0 +1,789 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load django_bootstrap5 %}
+
+{% block title %}Nouvelle vente - PharmApp{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'assets/css/nouvelle_vente.css' %}" />
+<div class="fade-in">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-cart-plus text-success me-2"></i>
+                Nouvelle vente
+            </h2>
+            <p class="text-muted mb-0">Enregistrez une nouvelle commande client</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="#" class="text-decoration-none">Tableau de bord</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="#" class="text-decoration-none">Ventes</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    Nouvelle vente
+                </li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Formulaire principal -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0">
+                    <h5 class="fw-semibold mb-0">
+                        <i class="bi bi-person-check text-primary me-2"></i>
+                        Informations client
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{% url 'encaisser-vente' %}" id="venteForm">
+                        {% csrf_token %}
+                        
+                        <!-- Sélection du client avec select recherchable -->
+                        <div class="mb-4">
+                            <label for="clientSelect" class="form-label fw-medium">
+                                <i class="bi bi-person text-success me-1"></i>
+                                Client <span class="text-danger">*</span>
+                            </label>
+                            <div class="d-flex gap-2">
+                                <div class="flex-grow-1 position-relative">
+                                    <select class="form-select searchable-select" 
+                                            id="clientSelect" 
+                                            name="client" 
+                                            required>
+                                        <option value="">Sélectionner un client...</option>
+                                        {% for client in clients %}
+                                        <option value="{{ client.id }}" 
+                                                data-nom="{{ client.nom }}"
+                                                data-prenom="{{ client.prenoms|default:'' }}"
+                                                data-contact="{{ client.contact|default:'Pas de contact' }}"
+                                                data-assurance="{% if client.assurance %}{{ client.assurance.nom_assurance }}{% else %}Aucune{% endif %}"
+                                                data-reduction="{% if client.assurance %}{{ client.assurance.reduction }}{% else %}0{% endif %}">
+                                            {{ client.nom }} {{ client.prenoms|default:'' }}
+                                            {% if client.contact and client.contact != 'Inconnu' %} - {{ client.contact }}{% endif %}
+                                            {% if client.assurance %} ({{ client.assurance.nom_assurance }}){% endif %}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="text" 
+                                           class="form-control select-search" 
+                                           id="clientSearch" 
+                                           placeholder="Tapez pour rechercher un client..."
+                                           autocomplete="off"
+                                           style="display: none;">
+                                </div>
+                                <button type="button" 
+                                        class="btn btn-outline-primary" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#nouveauClientModal"
+                                        data-bs-toggle="tooltip" 
+                                        title="Ajouter un nouveau client">
+                                    <i class="bi bi-person-plus"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Client sélectionné -->
+                            <div id="clientSelectionne" class="mt-2" style="display: none;">
+                                <div class="alert alert-success d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        <strong id="clientNom"></strong>
+                                        <br>
+                                        <small class="text-muted" id="clientDetails"></small>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deselectionnerClient()">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sélection des produits -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0">
+                    <h5 class="fw-semibold mb-0">
+                        <i class="bi bi-box-seam text-warning me-2"></i>
+                        Sélection des produits
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Recherche de produits avec select recherchable -->
+                    <div class="mb-4">
+                        <label for="produitSelect" class="form-label fw-medium">
+                            <i class="bi bi-search text-info me-1"></i>
+                            Ajouter un produit
+                        </label>
+                        <div class="position-relative">
+                            <select class="form-select searchable-select" 
+                                    id="produitSelect">
+                                <option value="">Sélectionner un produit...</option>
+                                {% for produit in produits %}
+                                <option value="{{ produit.id }}" 
+                                        data-nom="{{ produit.nom_produit }}"
+                                        data-prix="{{ produit.prix_vente }}"
+                                        data-stock="{{ produit.stock_initial}}">
+                                    {{ produit.nom_produit }} - {{ produit.prix_vente }} CFA (Stock: {{ produit.stock_initial }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <input type="text" 
+                                   class="form-control select-search" 
+                                   id="produitSearch" 
+                                   placeholder="Tapez pour rechercher un produit..."
+                                   autocomplete="off"
+                                   style="display: none;">
+                        </div>
+                    </div>
+
+                    <!-- Tableau des produits sélectionnés -->
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="produitsTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Prix unitaire</th>
+                                    <th>Quantité</th>
+                                    <th>Total</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="emptyRow">
+                                    <td colspan="5" class="text-center text-muted py-4">
+                                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                        Aucun produit sélectionné
+                                        <br>
+                                        <small>Utilisez la liste ci-dessus pour ajouter des produits</small>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Champ caché pour stocker les produits -->
+                    <input type="hidden" name="produits" id="produitsIds">
+                </div>
+            </div>
+        </div>
+
+        <!-- Résumé de la commande -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="fw-semibold mb-0">
+                        <i class="bi bi-receipt me-2"></i>
+                        Résumé de la commande
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Nombre d'articles :</span>
+                            <span class="fw-bold" id="nombreArticles">0</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Sous-total :</span>
+                            <span class="fw-bold" id="sousTotal">0 CFA</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2" id="reductionRow" style="display: none;">
+                            <span class="text-success">Réduction assurance :</span>
+                            <span class="fw-bold text-success" id="reductionMontant">0 CFA</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <span class="fs-5 fw-bold">Total :</span>
+                            <span class="fs-5 fw-bold text-success" id="totalFinal">0 CFA</span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" 
+                                class="btn btn-success btn-lg" 
+                                onclick="validerCommande()" 
+                                id="btnValider" 
+                                disabled>
+                            <i class="bi bi-check-circle me-2"></i>
+                            Valider la commande
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="reinitialiserCommande()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            Réinitialiser
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nouveau Client -->
+<div class="modal fade" id="nouveauClientModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-person-plus me-2"></i>
+                    Ajouter un nouveau client
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="nouveauClientForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="nom_client" class="form-label fw-medium">
+                                Nom <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="nom_client" name="nom_client" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="prenom_client" class="form-label fw-medium">
+                                Prénom <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="prenom_client" name="prenom_client" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="sexe_client" class="form-label fw-medium">
+                                Sexe
+                            </label>
+                            <select class="form-select" id="sexe_client" name="sexe_client">
+                                <option value="non mentionné">Non mentionné</option>
+                                <option value="masculin">Masculin</option>
+                                <option value="féminin">Féminin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="contact_client" class="form-label fw-medium">
+                                Contact
+                            </label>
+                            <input type="tel" class="form-control" id="contact_client" name="contact_client">
+                        </div>
+                        <div class="col-12">
+                            <label for="adresse_client" class="form-label fw-medium">
+                                Adresse
+                            </label>
+                            <textarea class="form-control" id="adresse_client" name="adresse_client" rows="2" placeholder="Non précisée"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="assurance_client" class="form-label fw-medium">
+                                Assurance
+                            </label>
+                            <select class="form-select" id="assurance_client" name="assurance_client">
+                                <option value="">Aucune assurance</option>
+                                {% for assurance in assurances %}
+                                <option value="{{ assurance.id }}">{{ assurance.nom_assurance }} ({{ assurance.reduction }}%)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Annuler
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Ajouter le client
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: all 0.2s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-1px);
+    }
+    
+    .searchable-select {
+        position: relative;
+    }
+    
+    .select-search {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        background: white;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+    }
+    
+    .select-search:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        z-index: 11;
+    }
+    
+    .table th {
+        font-weight: 600;
+        font-size: 0.875rem;
+        white-space: nowrap;
+    }
+    
+    .table td {
+        vertical-align: middle;
+    }
+    
+    .quantity-input {
+        width: 80px;
+        text-align: center;
+    }
+    
+    .btn-quantity {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .sticky-top {
+        position: sticky;
+    }
+    
+    .fade-in {
+        animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .alert {
+        border: none;
+        border-radius: 0.5rem;
+    }
+    
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+        font-size: 1.1rem;
+    }
+    
+    /* Style pour les options filtrées */
+    .searchable-select option.hidden {
+        display: none;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let clientSelectionne = null;
+    let produitsSelectionnes = [];
+    
+    // Initialiser les tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Fonction pour créer un select recherchable
+    function makeSelectSearchable(selectId, searchId) {
+        const select = document.getElementById(selectId);
+        const search = document.getElementById(searchId);
+        const options = Array.from(select.options);
+        
+        // Afficher le champ de recherche au clic sur le select
+        select.addEventListener('click', function(e) {
+            e.preventDefault();
+            search.style.display = 'block';
+            search.focus();
+            select.style.opacity = '0.5';
+        });
+        
+        // Gérer la recherche
+        search.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            
+            // Filtrer les options
+            options.forEach(option => {
+                if (option.value === '') return; // Garder l'option vide
+                
+                const text = option.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    option.style.display = 'block';
+                    option.classList.remove('hidden');
+                } else {
+                    option.style.display = 'none';
+                    option.classList.add('hidden');
+                }
+            });
+        });
+        
+        // Gérer la sélection avec les touches
+        search.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const visibleOptions = options.filter(opt => !opt.classList.contains('hidden') && opt.value !== '');
+                if (visibleOptions.length > 0) {
+                    select.value = visibleOptions[0].value;
+                    select.dispatchEvent(new Event('change'));
+                    hideSearch();
+                }
+            } else if (e.key === 'Escape') {
+                hideSearch();
+            }
+        });
+        
+        // Cacher le champ de recherche
+        function hideSearch() {
+            search.style.display = 'none';
+            search.value = '';
+            select.style.opacity = '1';
+            
+            // Réafficher toutes les options
+            options.forEach(option => {
+                option.style.display = 'block';
+                option.classList.remove('hidden');
+            });
+        }
+        
+        // Cacher quand on clique ailleurs
+        document.addEventListener('click', function(e) {
+            if (!select.contains(e.target) && !search.contains(e.target)) {
+                hideSearch();
+            }
+        });
+        
+        // Gérer la perte de focus
+        search.addEventListener('blur', function() {
+            setTimeout(hideSearch, 200); // Délai pour permettre la sélection
+        });
+    }
+    
+    // Initialiser les selects recherchables
+    makeSelectSearchable('clientSelect', 'clientSearch');
+    makeSelectSearchable('produitSelect', 'produitSearch');
+    
+    // Gestion de la sélection de client
+    document.getElementById('clientSelect').addEventListener('change', function() {
+        const clientId = this.value;
+        if (clientId) {
+            const option = this.selectedOptions[0];
+            const client = {
+                id: clientId,
+                nom: option.dataset.nom,
+                prenom: option.dataset.prenom,
+                contact: option.dataset.contact,
+                assurance: option.dataset.assurance,
+                reduction: parseFloat(option.dataset.reduction)
+            };
+            selectionnerClient(client);
+        } else {
+            deselectionnerClient();
+        }
+    });
+    
+    // Gestion de la sélection de produit
+    document.getElementById('produitSelect').addEventListener('change', function() {
+        const produitId = this.value;
+        if (produitId) {
+            const option = this.selectedOptions[0];
+            const produit = {
+                id: parseInt(produitId),
+                nom: option.dataset.nom,
+                prix: parseFloat(option.dataset.prix),
+                stock: parseInt(option.dataset.stock)
+            };
+            ajouterProduit(produit);
+            this.value = ''; // Réinitialiser la sélection
+        }
+    });
+    
+    window.selectionnerClient = function(client) {
+        clientSelectionne = client;
+        document.getElementById('clientNom').textContent = `${client.nom} ${client.prenom || ''}`;
+        document.getElementById('clientDetails').textContent = 
+            `${client.contact}${client.assurance !== 'Aucune' ? ` • ${client.assurance} (${client.reduction}%)` : ''}`;
+        
+        document.getElementById('clientSelectionne').style.display = 'block';
+        mettreAJourResume();
+    };
+    
+    window.deselectionnerClient = function() {
+        clientSelectionne = null;
+        document.getElementById('clientSelect').value = '';
+        document.getElementById('clientSelectionne').style.display = 'none';
+        mettreAJourResume();
+    };
+    
+    window.ajouterProduit = function(produit) {
+        // Vérifier si le produit n'est pas déjà dans la liste
+        if (produitsSelectionnes.find(p => p.id === produit.id)) {
+            showNotification('Ce produit est déjà dans la liste', 'warning');
+            return;
+        }
+        
+        const produitAvecQuantite = {
+            ...produit,
+            quantite: 1
+        };
+        
+        produitsSelectionnes.push(produitAvecQuantite);
+        afficherProduits();
+        mettreAJourResume();
+    };
+    
+    function afficherProduits() {
+        const tbody = document.querySelector('#produitsTable tbody');
+        const emptyRow = document.getElementById('emptyRow');
+        
+        if (produitsSelectionnes.length === 0) {
+            emptyRow.style.display = 'table-row';
+            return;
+        }
+        
+        emptyRow.style.display = 'none';
+        
+        // Supprimer les lignes existantes (sauf emptyRow)
+        const existingRows = tbody.querySelectorAll('tr:not(#emptyRow)');
+        existingRows.forEach(row => row.remove());
+        
+        produitsSelectionnes.forEach((produit, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>
+                    <div class="fw-medium">${produit.nom}</div>
+                    <small class="text-muted">Stock: ${produit.stock}</small>
+                </td>
+                <td class="fw-medium">${produit.prix} CFA</td>
+                <td>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" class="btn btn-outline-secondary btn-sm btn-quantity" 
+                                onclick="modifierQuantite(${index}, -1)">
+                            <i class="bi bi-dash"></i>
+                        </button>
+                        <input type="number" class="form-control quantity-input" 
+                               value="${produit.quantite}" min="1" max="${produit.stock}"
+                               onchange="changerQuantite(${index}, this.value)">
+                        <button type="button" class="btn btn-outline-secondary btn-sm btn-quantity" 
+                                onclick="modifierQuantite(${index}, 1)">
+                            <i class="bi bi-plus"></i>
+                        </button>
+                    </div>
+                </td>
+                <td class="fw-bold text-success">${(produit.prix * produit.quantite).toLocaleString()} CFA</td>
+                <td>
+                    <button type="button" class="btn btn-outline-danger btn-sm" 
+                            onclick="supprimerProduit(${index})"
+                            data-bs-toggle="tooltip" title="Supprimer">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+        
+        // Réinitialiser les tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    }
+    
+    window.modifierQuantite = function(index, delta) {
+        const produit = produitsSelectionnes[index];
+        const nouvelleQuantite = produit.quantite + delta;
+        
+        if (nouvelleQuantite >= 1 && nouvelleQuantite <= produit.stock) {
+            produit.quantite = nouvelleQuantite;
+            afficherProduits();
+            mettreAJourResume();
+        }
+    };
+    
+    window.changerQuantite = function(index, nouvelleQuantite) {
+        const produit = produitsSelectionnes[index];
+        const quantite = parseInt(nouvelleQuantite);
+        
+        if (quantite >= 1 && quantite <= produit.stock) {
+            produit.quantite = quantite;
+            mettreAJourResume();
+        } else {
+            afficherProduits(); // Restaurer la valeur précédente
+        }
+    };
+    
+    window.supprimerProduit = function(index) {
+        produitsSelectionnes.splice(index, 1);
+        afficherProduits();
+        mettreAJourResume();
+    };
+    
+    function mettreAJourResume() {
+        const nombreArticles = produitsSelectionnes.reduce((total, produit) => total + produit.quantite, 0);
+        const sousTotal = produitsSelectionnes.reduce((total, produit) => total + (produit.prix * produit.quantite), 0);
+        
+        let reduction = 0;
+        if (clientSelectionne && clientSelectionne.reduction > 0) {
+            reduction = (sousTotal * clientSelectionne.reduction) / 100;
+            document.getElementById('reductionRow').style.display = 'flex';
+            document.getElementById('reductionMontant').textContent = `-${reduction.toLocaleString()} CFA`;
+        } else {
+            document.getElementById('reductionRow').style.display = 'none';
+        }
+        
+        const totalFinal = sousTotal - reduction;
+        
+        document.getElementById('nombreArticles').textContent = nombreArticles;
+        document.getElementById('sousTotal').textContent = `${sousTotal.toLocaleString()} CFA`;
+        document.getElementById('totalFinal').textContent = `${totalFinal.toLocaleString()} CFA`;
+        
+        // Activer/désactiver le bouton de validation
+        const btnValider = document.getElementById('btnValider');
+        btnValider.disabled = !clientSelectionne || produitsSelectionnes.length === 0;
+        
+        // Mettre à jour le champ caché des produits
+        document.getElementById('produitsIds').value = produitsSelectionnes.map(p => `${p.id}:${p.quantite}`).join(',');
+    }
+    
+    window.validerCommande = function() {
+        if (!clientSelectionne) {
+            showNotification('Veuillez sélectionner un client', 'error');
+            return;
+        }
+        
+        if (produitsSelectionnes.length === 0) {
+            showNotification('Veuillez ajouter au moins un produit', 'error');
+            return;
+        }
+        
+        // Soumettre le formulaire
+        document.getElementById('venteForm').submit();
+    };
+    
+    window.reinitialiserCommande = function() {
+        if (confirm('Êtes-vous sûr de vouloir réinitialiser la commande ?')) {
+            deselectionnerClient();
+            produitsSelectionnes = [];
+            afficherProduits();
+            mettreAJourResume();
+            document.getElementById('produitSelect').value = '';
+        }
+    };
+    
+    // Gestion du formulaire nouveau client
+    document.getElementById('nouveauClientForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const clientData = {
+            nom: formData.get('nom_client'),
+            prenoms: formData.get('prenom_client'),
+            sexe: formData.get('sexe_client'),
+            contact: formData.get('contact_client') || 'Inconnu',
+            adresse: formData.get('adresse_client') || 'Non précisée',
+            assurance_id: formData.get('assurance_client')
+        };
+        
+        // Appel AJAX pour créer le client
+        fetch('{% url "ajout-client-ajax" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify(clientData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Ajouter le nouveau client au select
+                const clientSelect = document.getElementById('clientSelect');
+                const option = document.createElement('option');
+                option.value = data.client.id;
+                option.textContent = `${data.client.nom} ${data.client.prenoms}${data.client.contact !== 'Inconnu' ? ' - ' + data.client.contact : ''}${data.client.assurance !== 'Aucune' ? ' (' + data.client.assurance + ')' : ''}`;
+                option.dataset.nom = data.client.nom;
+                option.dataset.prenom = data.client.prenoms;
+                option.dataset.contact = data.client.contact;
+                option.dataset.assurance = data.client.assurance;
+                option.dataset.reduction = data.client.reduction;
+                
+                clientSelect.appendChild(option);
+                
+                // Sélectionner automatiquement le nouveau client
+                clientSelect.value = data.client.id;
+                const client = {
+                    id: data.client.id,
+                    nom: data.client.nom,
+                    prenom: data.client.prenoms,
+                    contact: data.client.contact,
+                    assurance: data.client.assurance,
+                    reduction: data.client.reduction
+                };
+                selectionnerClient(client);
+                
+                // Fermer le modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('nouveauClientModal'));
+                modal.hide();
+                
+                // Réinitialiser le formulaire
+                this.reset();
+                
+                showNotification('Client ajouté avec succès', 'success');
+            } else {
+                showNotification(data.error || 'Erreur lors de l\'ajout du client', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            showNotification('Erreur lors de l\'ajout du client', 'error');
+        });
+    });
+});
+
+// Fonction d'aide pour les notifications
+function showNotification(message, type = 'success') {
+    // Supprimer les notifications existantes
+    document.querySelectorAll('.notification-toast').forEach(el => el.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show position-fixed notification-toast`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 400px;';
+    notification.innerHTML = `
+        <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'error' || type === 'danger' ? 'exclamation-triangle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto-dismiss après 5 secondes
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.classList.remove('show');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 150);
+        }
+    }, 5000);
+}
+</script>
+
+<script src="{% static 'assets/js/nouvelle_vente.js' %}"></script>
+{% endblock %}

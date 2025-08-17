@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Données Client & Produits</title>
+</head>
+<body>
+    <h3>Client :</h3>
+    <ul>
+        <li>id : {{client}} </li>
+        {% comment %} <li>nom : {{client.nom}} </li>
+        <li>prenoms : {{client.prenoms}} </li>
+        <li>assurance : {{client.assurance}} </li> {% endcomment %}
+    </ul>
+
+    <h3>Produits :</h3>
+    <ul>
+        {% for produit in tabProd %}
+        <li> {{produit.nom}} </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

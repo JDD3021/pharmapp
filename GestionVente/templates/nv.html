@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Nouvelle Vente</title>
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <style>
+    .autocomplete-results {
+      border: 1px solid #ddd;
+      max-height: 200px;
+      overflow-y: auto;
+      position: absolute;
+      width: 100%;
+      background: white;
+      z-index: 1000;
+    }
+    .autocomplete-item {
+      padding: 8px;
+      cursor: pointer;
+    }
+    .autocomplete-item:hover {
+      background: #f0f0f0;
+    }
+  </style>
+</head>
+<body class="p-4">
+
+  <h2>Nouvelle Vente</h2>
+  <div class="mb-3 position-relative">
+    <input type="text" id="search" class="form-control" placeholder="Rechercher un produit...">
+    <div id="results" class="autocomplete-results">
+            {% if produits %}
+                {% for produit in produits %}
+                    <div class="autocomplete-item">
+                        <p>{{ produit.nom_produit }} ({{ produit.codeCIP }}) - {{ produit.prix_vente }} FCFA</p>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        <div class="autocomplete-item">
+            <p>Aucun produit trouvé</p>
+        </div>
+    </div>
+  </div>
+
+  <h4>Produits sélectionnés</h4>
+  <table class="table table-bordered" id="produits-table">
+    <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Code CIP</th>
+          <th>Prix</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      
+    <tbody></tbody>
+  </table>
+
+  <a id="finaliser-btn" class="btn btn-primary" href="#">Finaliser la vente</a>
+
+  <script>
+    let produitsSelectionnes = [];
+
+    document.getElementById("search").addEventListener("input", function() {
+      let query = this.value;
+      if (query.length < 1) {
+        document.getElementById("results").innerHTML = "";
+        return;
+      }
+      fetch(`/recherche-produits/?q=${query}`)
+        .then(response => response.json())
+        .then(data => {
+          let resultsDiv = document.getElementById("results");
+          resultsDiv.innerHTML = "";
+          data.forEach(prod => {
+            let div = document.createElement("div");
+            div.classList.add("autocomplete-item");
+            div.textContent = prod.nom + " (" + prod.codeCIP + ") - " + prod.prix + " FCFA";
+            div.onclick = () => ajouterProduit(prod);
+            resultsDiv.appendChild(div);          
+          });
+        });
+    });
+
+    function ajouterProduit(prod) {
+      if (produitsSelectionnes.some(p => p.id === prod.id)) return; // évite doublons
+      produitsSelectionnes.push(prod);
+
+      let tbody = document.querySelector("#produits-table tbody");
+      let tr = document.createElement("tr");
+      tr.innerHTML = `
+      <td>${prod.nom}</td>
+      <td>${prod.codeCIP}</td>
+      <td>${prod.prix}</td>
+      <td><button class="btn btn-sm btn-danger">Supprimer</button></td>
+    `;
+    
+      tr.querySelector("button").onclick = () => {
+        produitsSelectionnes = produitsSelectionnes.filter(p => p.id !== prod.id);
+        tr.remove();
+        majLienFinaliser();
+      };
+      tbody.appendChild(tr);
+
+      majLienFinaliser();
+      document.getElementById("results").innerHTML = "";
+      document.getElementById("search").value = "";
+    }
+
+    function majLienFinaliser() {
+      let ids = produitsSelectionnes.map(p => p.id).join(",");
+      document.getElementById("finaliser-btn").href = `/finaliser-vente/${ids}/`;
+    }
+  </script>
+</body>
+</html>

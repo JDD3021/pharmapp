@@ -1,0 +1,16 @@
+{% extends 'base.html' %} {% load static %} {% load django_bootstrap5 %} 
+{% block title %}Nouvelle vente - PharmApp{% endblock %} 
+{% block content %}
+<link rel="stylesheet" href="{% static 'assets/css/nouvelle_vente.css' %}">
+<div>
+    <h2>Informations de la commande</h2>
+    <h4>Client: {{client.nom}} {{client.prenoms}} </h4>
+    <h4>Produits: </h4>
+    {% for produit in produits %}
+    <p>
+        {{produit}} 
+    </p>
+    {% endfor %}
+</div>
+
+{% endblock %}

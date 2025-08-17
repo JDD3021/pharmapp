@@ -1,0 +1,30 @@
+<!-- CSS et JS Select2 -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<!-- Champ de sélection -->
+<select id="produit-select" name="produit" style="width: 100%"></select>
+
+<script>
+$(document).ready(function() {
+    $('#produit-select').select2({
+        placeholder: "Rechercher un produit...",
+        ajax: {
+            url: "{% url 'search-produits' %}",
+            dataType: 'json',
+            delay: 250,
+            data: function(params) {
+                return { q: params.term }; // texte saisi
+            },
+            processResults: function(data) {
+                return {
+                    results: data.results
+                };
+            },
+            cache: true
+        },
+        minimumInputLength: 1
+    });
+});
+</script>

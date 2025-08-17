@@ -1,551 +1,714 @@
-{% extends 'base.html' %} 
-{% load static %} 
-{% load django_bootstrap5 %} 
-{% block title %}Ajouter un produit - PharmApp{% endblock %} 
+{% extends 'base.html' %}
+{% load static %}
+{% load django_bootstrap5 %}
+
+{% block title %}Nouvelle vente - PharmApp{% endblock %}
+
 {% block content %}
+<link rel="stylesheet" href="{% static 'assets/css/nouvelle_vente.css' %}" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
 <div class="fade-in">
-  <!-- Page Header -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-      <h2 class="fw-bold text-dark mb-1">
-        <i class="bi bi-plus-circle text-success me-2"></i>
-        Nouvelle vente
-      </h2>
-      {% comment %}
-      <p class="text-muted mb-0">
-        Enregistrez un nouveau médicament dans votre inventaire
-      </p>
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-cart-plus text-success me-2"></i>
+                Nouvelle vente
+            </h2>
+            <p class="text-muted mb-0">Créer une nouvelle commande client</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="#" class="text-decoration-none">Tableau de bord</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="#" class="text-decoration-none">Ventes</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Nouvelle vente</li>
+            </ol>
+        </nav>
     </div>
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item">
-          <a href="#" class="text-decoration-none">Tableau de bord</a>
-        </li>
-        <li class="breadcrumb-item">
-          <a href="#" class="text-decoration-none">Inventaire</a>
-        </li>
-        <li class="breadcrumb-item active" aria-current="page">
-          Ajouter produit
-        </li>
-      </ol>
-    </nav>
-    {% endcomment %}
-  </div>
 
-  <div class="row">
-
-    <h4>Ajouter une nouvelle commande :</h4>
-    <h5>La date</h5>
-    <h5>Le client</h5>
-    <ul>
-        <li>ligne commande 1 (produit 1)</li>
-        <li>ligne commande 2 (produit 2)</li>
-        <li>ligne commande 3 (produit 3)</li>
-        <li>...</li>
-    </ul>
-    {% comment %} <div class="col-lg-8">
-      <form method="post" enctype="multipart/form-data" id="productForm">
+    <form action="{% url 'encaisser-vente' %}" method="post" id="venteForm">
         {% csrf_token %}
-        <!-- main form card -->
-        <div class="card border-0 shadow-sm mb-4">
-          <div class="card-header bg-white border-0 pb-0">
-            <h5 class="fw-semibold mb-0">
-              <i class="bi bi-info-circle text-primary me-2"></i>
-              informations générales
-            </h5>
-          </div>
-          <div class="card-body">
-            <div class="row g-3">
-              <!-- code cip -->
-              <div class="col-md-6">
-                <label for="id_codecip" class="form-label fw-medium">
-                  <i class="bi bi-upc-scan text-info me-1"></i>
-                  {{ form.codeCIP.label }} *
-                </label>
-                {% bootstrap_field form.codeCIP show_label=false %}
-                <div class="form-text">code d'identification du produit</div>
-              </div>
+        <input type="number" name="commande_id" value="{{ commande.id }}" hidden>
+        <input type="number" name="facture_id" value="{{ facture.id }}" hidden>
 
-              <!-- nom du produit -->
-              <div class="col-md-6">
-                <label for="id_nom_produit" class="form-label fw-medium">
-                  <i class="bi bi-capsule text-success me-1"></i>
-                  {{ form.nom_produit.label }} *
-                </label>
-                {% bootstrap_field form.nom_produit show_label=false %}
-                <div class="form-text">nom commercial du médicament</div>
-              </div>
+        <div class="row">
+            <!-- Main Content Area -->
+            <div class="col-lg-8">
+                <!-- Client Selection Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="fw-semibold mb-0">
+                            <i class="bi bi-person-circle me-2"></i>
+                            Sélection du client
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="client-select" class="form-label fw-medium">Client</label>
+                            <select name="client" id="client-select" class="form-control filter-dropdown">
+                                <option value="" selected>Sélectionner un client</option>
+                                {% for client in clients %}
+                                    <option 
+                                        value="{{client.id}}" 
+                                        data-nom="{{client.nom}}" 
+                                        data-prenoms="{{client.prenoms}}" 
+                                        data-telephone="{{client.contact}}" 
+                                        data-adresse="{{client.adresse}}">
+                                        {{client.nom}} {{client.prenoms}}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-              <!-- forme pharmaceutique -->
-              <div class="col-md-6">
-                <label for="id_type_produit" class="form-label fw-medium">
-                  <i class="bi bi-tablet text-warning me-1"></i>
-                  {{ form.type_produit.label }} *
-                </label>
-                {% bootstrap_field form.type_produit show_label=false %}
-              </div>
+                        <button type="button" class="btn btn-outline-success btn-sm" id="ajouter-nouveau-client">
+                            <i class="bi bi-person-plus me-1"></i>
+                            Ajouter un nouveau client
+                        </button>
 
-              <!-- laboratoire -->
-              <div class="col-md-6">
-                <label for="id_nom_laboratoire" class="form-label fw-medium">
-                  <i class="bi bi-building text-primary me-1"></i>
-                  {{ form.nom_laboratoire.label }}
-                </label>
-                {% bootstrap_field form.nom_laboratoire show_label=false %}
-              </div>
-
-              <!-- catégorie -->
-              <div class="col-md-12">
-                <label for="id_categorie" class="form-label fw-medium">
-                  <i class="bi bi-tags text-secondary me-1"></i>
-                  {{ form.categorie.label }} *
-                </label>
-                {% bootstrap_field form.categorie show_label=false %}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- pricing & stock card -->
-        <div class="card border-0 shadow-sm mb-4">
-          <div class="card-header bg-white border-0 pb-0">
-            <h5 class="fw-semibold mb-0">
-              <i class="bi bi-cash-stack text-success me-2"></i>
-              prix et stock
-            </h5>
-          </div>
-          <div class="card-body">
-            <div class="row g-3">
-              <!-- prix d'achat -->
-              <div class="col-md-4">
-                <label for="id_prix_achat" class="form-label fw-medium">
-                  <i class="bi bi-cart-plus text-primary me-1"></i>
-                  {{ form.prix_achat.label }} *
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text">cfa</span>
-                  {% bootstrap_field form.prix_achat show_label=false %}
+                        <!-- Client Information Display -->
+                        <div class="client-info mt-4 p-3 bg-light rounded" id="client-info-display" style="display: none;">
+                            <h6 class="fw-semibold text-dark mb-3">
+                                <i class="bi bi-info-circle text-primary me-2"></i>
+                                Informations client
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <span class="text-muted fw-medium">Nom:</span>
+                                        <span id="client-nom" class="ms-2 text-dark"></span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <span class="text-muted fw-medium">Prénoms:</span>
+                                        <span id="client-prenoms" class="ms-2 text-dark"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <span class="text-muted fw-medium">Téléphone:</span>
+                                        <span id="client-telephone" class="ms-2 text-dark">
+                                            <i class="bi bi-telephone text-primary me-1"></i>
+                                        </span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <span class="text-muted fw-medium">Adresse:</span>
+                                        <span id="client-adresse" class="ms-2 text-dark">
+                                            <i class="bi bi-geo-alt text-primary me-1"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-              </div>
 
-              <!-- prix de vente -->
-              <div class="col-md-4">
-                <label for="id_prix_vente" class="form-label fw-medium">
-                  <i class="bi bi-cash text-success me-1"></i>
-                  {{ form.prix_vente.label }}
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text">cfa</span>
-                  {% bootstrap_field form.prix_vente show_label=false %}
+                <!-- Product Selection Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="fw-semibold mb-0">
+                            <i class="bi bi-box-seam me-2"></i>
+                            Sélection des produits
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="produit-select" class="form-label fw-medium">Produit</label>
+                            <select id="produit-select" class="form-control filter-dropdown">
+                                <option value="" selected>Rechercher un produit ...</option>
+                                {% for produit in produits %}
+                                    <option 
+                                        value="{{produit.id}}" 
+                                        data-nom="{{produit.nom_produit}}" 
+                                        data-prix="{{produit.prix_vente}}" 
+                                        data-stock="{{produit.stock_initial}}">
+                                        {{produit.nom_produit}} ({{produit.codeCIP}})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 mb-4">
+                            <div class="flex-grow-1">
+                                <label for="quantite" class="form-label fw-medium">Quantité</label>
+                                <input type="number" name="quantite" id="quantite" value="1" min="1" class="form-control">
+                            </div>
+                            <div class="align-self-end">
+                                <button type="button" class="btn btn-success" id="ajouter-produit">
+                                    <i class="bi bi-plus-circle me-1"></i>
+                                    Ajouter
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Products Table -->
+                        <div class="produits-tab">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="fw-semibold text-dark">Nom du produit</th>
+                                            <th class="fw-semibold text-dark">Prix unitaire</th>
+                                            <th class="fw-semibold text-dark">Quantité</th>
+                                            <th class="fw-semibold text-dark text-end">Total</th>
+                                            <th class="fw-semibold text-dark text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="produits-tbody">
+                                        <!-- Les produits ajoutés apparaîtront ici -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-              </div>
+            </div>
 
-              <!-- marge calculée -->
-              <div class="col-md-4">
-                <label for="marge" class="form-label fw-medium">
-                  <i class="bi bi-percent text-info me-1"></i>
-                  marge (%)
-                </label>
-                <div class="input-group">
-                  <input
-                    type="number"
-                    class="form-control"
-                    id="marge"
-                    name="marge"
-                    step="0.01"
-                    min="0"
-                    placeholder="0.00"
-                    readonly
-                  />
-                  <span class="input-group-text">%</span>
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Order Summary -->
+                <div class="card border-0 shadow-sm mb-4 sticky-top" style="top: 20px;">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="fw-semibold mb-0">
+                            <i class="bi bi-calculator me-2"></i>
+                            Résumé de la commande
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Articles:</span>
+                            <span class="fw-semibold" id="total-items">0</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Sous-total:</span>
+                            <span class="fw-semibold" id="sous-total">0 CFA</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between fs-5">
+                            <span class="fw-bold text-dark">Total:</span>
+                            <span class="fw-bold text-success" id="total-commande">0 CFA</span>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg" id="btn-enregistrer" disabled>
+                                <i class="bi bi-save me-2"></i>
+                                Enregistrer la vente
+                            </button>
+                            <a href="{% url 'historique-vente' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-list me-2"></i>
+                                Historique des ventes
+                            </a>
+                        </div>
+                    </div>
                 </div>
-                <div class="form-text">calculée automatiquement</div>
-              </div>
 
-              <!-- stock initial -->
-              <div class="col-md-4">
-                <label for="id_stock_initial" class="form-label fw-medium">
-                  <i class="bi bi-box-seam text-warning me-1"></i>
-                  {{ form.stock_initial.label }} *
-                </label>
-                {% bootstrap_field form.stock_initial show_label=false %}
-              </div>
-
-              <!-- stock minimum -->
-              <div class="col-md-4">
-                <label for="id_stock_minimum" class="form-label fw-medium">
-                  <i class="bi bi-exclamation-triangle text-danger me-1"></i>
-                  {{ form.stock_minimum.label }} *
-                </label>
-                {% bootstrap_field form.stock_minimum show_label=false %}
-                <div class="form-text">
-                  seuil d'alerte pour le réapprovisionnement
+                <!-- Help Information -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-light">
+                        <h6 class="fw-semibold mb-0 text-dark">
+                            <i class="bi bi-lightbulb text-warning me-2"></i>
+                            Aide
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="small">
+                            <div class="d-flex align-items-start mb-3">
+                                <i class="bi bi-1-circle text-primary me-2 mt-1"></i>
+                                <div>
+                                    <strong>Étape 1:</strong> Sélectionnez ou ajoutez un client
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start mb-3">
+                                <i class="bi bi-2-circle text-primary me-2 mt-1"></i>
+                                <div>
+                                    <strong>Étape 2:</strong> Recherchez et ajoutez des produits
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start">
+                                <i class="bi bi-3-circle text-primary me-2 mt-1"></i>
+                                <div>
+                                    <strong>Étape 3:</strong> Vérifiez et enregistrez la vente
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-              </div>
-
-              <!-- emplacement -->
-              <div class="col-md-4">
-                <label for="id_emplacement" class="form-label fw-medium">
-                  <i class="bi bi-geo-alt text-secondary me-1"></i>
-                  {{ form.emplacement.label }}
-                </label>
-                {% bootstrap_field form.emplacement show_label=false %}
-              </div>
             </div>
-          </div>
         </div>
-
-        <!-- dates card -->
-        <div class="card border-0 shadow-sm">
-          <div class="card-header bg-white border-0 pb-0">
-            <h5 class="fw-semibold mb-0">
-              <i class="bi bi-calendar-check text-warning me-2"></i>
-              dates et validité
-            </h5>
-          </div>
-          <div class="card-body">
-            <div class="row g-3">
-              <!-- date de péremption -->
-              <div class="col-md-6">
-                <label for="id_date_peremption" class="form-label fw-medium">
-                  <i class="bi bi-calendar-x text-danger me-1"></i>
-                  {{ form.date_peremption.label }} *
-                </label>
-                {% bootstrap_field form.date_peremption show_label=false %}
-                <div class="form-text">date limite de validité du produit</div>
-              </div>
-
-              <!-- espace pour d'autres informations -->
-              <div class="col-md-6">
-                <div class="alert alert-info">
-                  <i class="bi bi-info-circle me-2"></i>
-                  <strong>information :</strong> vérifiez que la date de
-                  péremption est correcte avant l'ajout du produit.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div> {% endcomment %}
-
-    <!-- Sidebar with actions and preview -->
-
-    <div class="col-lg-4">
-      <!-- Actions Card -->
-      <div class="card border-0 shadow-sm mb-4 sticky-top" style="top: 100px">
-        <div class="card-header bg-success text-white">
-          <h6 class="fw-semibold mb-0">
-            <i class="bi bi-check-circle me-2"></i>
-            Actions
-          </h6>
-        </div>
-        <div class="card-body">
-          <div class="d-grid gap-2">
-            <button
-              type="submit"
-              form="productForm"
-              class="btn btn-success btn-lg"
-            >
-              <i class="bi bi-save me-2"></i>
-              Enregistrer la commande
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              onclick="resetForm()"
-            >
-              <i class="bi bi-arrow-clockwise me-2"></i>
-              Annuler la commande
-            </button>
-            <a
-              href="{% url 'historique-vente' %}"
-              class="btn btn-outline-primary"
-            >
-              <i class="bi bi-list me-2"></i>
-              Voir l'historique de ventes
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Tips Card -->
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-light">
-          <h6 class="fw-semibold mb-0 text-dark">
-            <i class="bi bi-lightbulb text-warning me-2"></i>
-            Conseils rapides
-          </h6>
-        </div>
-        <div class="card-body">
-          <div class="small">
-            <div class="d-flex align-items-start mb-3">
-              <i class="bi bi-check-circle text-success me-2 mt-1"></i>
-              <div>
-                <strong>Code CIP :</strong> Code unique d'identification du
-                produit pharmaceutique
-              </div>
-            </div>
-            <div class="d-flex align-items-start mb-3">
-              <i class="bi bi-check-circle text-success me-2 mt-1"></i>
-              <div>
-                <strong>Stock minimum :</strong> Définissez un seuil pour
-                recevoir des alertes
-              </div>
-            </div>
-            <div class="d-flex align-items-start mb-3">
-              <i class="bi bi-check-circle text-success me-2 mt-1"></i>
-              <div>
-                <strong>Date de péremption :</strong> Vérifiez toujours avant
-                l'ajout
-              </div>
-            </div>
-            <div class="d-flex align-items-start">
-              <i class="bi bi-check-circle text-success me-2 mt-1"></i>
-              <div>
-                <strong>Catégorie :</strong> Classez vos produits pour une
-                meilleure organisation
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+    </form>
 </div>
 
+<!-- Modal pour ajouter un nouveau client -->
+<div class="modal fade" id="nouveauClientModal" tabindex="-1" aria-labelledby="nouveauClientModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-semibold" id="nouveauClientModalLabel">
+                    <i class="bi bi-person-plus me-2"></i>
+                    Ajouter un nouveau client
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="nouveauClientForm">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="client-nom-input" class="form-label fw-medium">
+                                    <i class="bi bi-person text-primary me-1"></i>
+                                    Nom <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="client-nom-input" name="nom" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="client-prenoms-input" class="form-label fw-medium">
+                                    <i class="bi bi-person text-primary me-1"></i>
+                                    Prénoms <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="client-prenoms-input" name="prenoms" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="client-telephone-input" class="form-label fw-medium">
+                                    <i class="bi bi-telephone text-primary me-1"></i>
+                                    Téléphone <span class="text-danger">*</span>
+                                </label>
+                                <input type="tel" class="form-control" id="client-telephone-input" name="contact" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="client-email-input" class="form-label fw-medium">
+                                    <i class="bi bi-envelope text-primary me-1"></i>
+                                    Email
+                                </label>
+                                <input type="email" class="form-control" id="client-email-input" name="email">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="client-adresse-input" class="form-label fw-medium">
+                            <i class="bi bi-geo-alt text-primary me-1"></i>
+                            Adresse
+                        </label>
+                        <textarea class="form-control" id="client-adresse-input" name="adresse" rows="2"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="client-assurance-input" class="form-label fw-medium">
+                                    <i class="bi bi-shield-check text-primary me-1"></i>
+                                    Assurance
+                                </label>
+                                <select class="form-control" id="client-assurance-input" name="assurance">
+                                    <option value="">Aucune assurance</option>
+                                    <!-- Options d'assurance à charger dynamiquement -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="client-date-naissance" class="form-label fw-medium">
+                                    <i class="bi bi-calendar text-primary me-1"></i>
+                                    Date de naissance
+                                </label>
+                                <input type="date" class="form-control" id="client-date-naissance" name="date_naissance">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Annuler
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-sauvegarder-client">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Sauvegarder
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Import jQuery + Select2 JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 <style>
-  .text-purple {
-    color: #8b5cf6 !important;
-  }
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
 
-  .form-control:focus,
-  .form-select:focus {
-    border-color: var(--bs-success);
-    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
-  }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 
-  .card {
+/* Card Animations */
+.card {
     transition: all 0.2s ease;
-  }
+}
 
-  .card:hover {
+.card:hover {
     transform: translateY(-2px);
-  }
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
 
-  .btn {
+/* Table Enhancements */
+.table td, .table th {
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+/* Button Enhancements */
+.btn {
     transition: all 0.2s ease;
-  }
+}
 
-  .form-check-input:checked {
-    background-color: var(--bs-success);
-    border-color: var(--bs-success);
-  }
+.btn:hover {
+    transform: translateY(-1px);
+}
 
-  .breadcrumb-item + .breadcrumb-item::before {
+/* Select2 Customization */
+.select2-container--default .select2-selection--single {
+    height: 38px;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 36px;
+    padding-left: 12px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 36px;
+}
+
+/* Loading Animation */
+.btn-loading {
+    position: relative;
+    color: transparent !important;
+}
+
+.btn-loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-left: -8px;
+    margin-top: -8px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Client Info Display */
+.client-info {
+    transition: all 0.3s ease;
+}
+
+/* Modal Enhancements */
+.modal-content {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+}
+
+.modal-header {
+    border-radius: 12px 12px 0 0;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .d-flex.align-items-center.gap-2 {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+    
+    .align-self-end {
+        align-self: stretch !important;
+        margin-top: 10px;
+    }
+}
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 2rem;
     color: #6c757d;
-  }
+}
 
-  .input-group-text {
-    background-color: #f8f9fa;
-    border-color: #dee2e6;
-  }
-
-  .input-group .form-control {
-    border-left: none;
-  }
-
-  .input-group .form-control:focus {
-    border-left: none;
-    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
-  }
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
 </style>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // Calcul automatique de la marge
-    const prixAchat = document.getElementById("id_prix_achat");
-    const prixVente = document.getElementById("id_prix_vente");
-    const marge = document.getElementById("marge");
+document.addEventListener("DOMContentLoaded", () => {
+    let totalItems = 0;
+    let totalAmount = 0;
 
-    function calculateMarge() {
-      const achat = parseFloat(prixAchat.value) || 0;
-      const vente = parseFloat(prixVente.value) || 0;
-
-      if (achat > 0 && vente > 0) {
-        const margeCalculee = (((vente - achat) / achat) * 100).toFixed(2);
-        marge.value = margeCalculee;
-
-        // Indication visuelle de la marge
-        if (margeCalculee < 10) {
-          marge.className = "form-control text-danger";
-        } else if (margeCalculee < 20) {
-          marge.className = "form-control text-warning";
-        } else {
-          marge.className = "form-control text-success";
-        }
-      } else {
-        marge.value = "";
-        marge.className = "form-control";
-      }
-    }
-
-    if (prixAchat && prixVente) {
-      prixAchat.addEventListener("input", calculateMarge);
-      prixVente.addEventListener("input", calculateMarge);
-    }
-
-    // Validation de la date de péremption
-    const datePeremption = document.getElementById("id_date_peremption");
-    if (datePeremption) {
-      datePeremption.addEventListener("change", function () {
-        const selectedDate = new Date(this.value);
-        const today = new Date();
-
-        if (selectedDate <= today) {
-          showNotification(
-            "Attention: La date de péremption est déjà passée ou est aujourd'hui!",
-            "warning"
-          );
-          this.classList.add("is-invalid");
-        } else {
-          this.classList.remove("is-invalid");
-        }
-      });
-    }
-
-    // Validation en temps réel
-    const form = document.getElementById("productForm");
-    const requiredFields = [
-      "id_codeCIP",
-      "id_nom_produit",
-      "id_type_produit",
-      "id_prix_achat",
-      "id_stock_initial",
-      "id_stock_minimum",
-      "id_date_peremption",
-      "id_categorie",
-    ];
-
-    requiredFields.forEach((fieldId) => {
-      const field = document.getElementById(fieldId);
-      if (field) {
-        field.addEventListener("blur", function () {
-          if (!this.value.trim()) {
-            this.classList.add("is-invalid");
-          } else {
-            this.classList.remove("is-invalid");
-          }
-        });
-      }
+    // Initialisation des dropdowns filtrables
+    $('.filter-dropdown').select2({
+        placeholder: "Rechercher...",
+        allowClear: true,
+        width: '100%'
     });
 
-    // Validation du stock minimum
-    const stockInitial = document.getElementById("id_stock_initial");
-    const stockMinimum = document.getElementById("id_stock_minimum");
+    // Références aux éléments
+    const clientSelect = document.getElementById("client-select");
+    const clientInfoDisplay = document.getElementById("client-info-display");
+    const produitSelect = document.getElementById("produit-select");
+    const quantiteInput = document.getElementById("quantite");
+    const ajouterBtn = document.getElementById("ajouter-produit");
+    const tableBody = document.getElementById("produits-tbody");
+    const btnEnregistrer = document.getElementById("btn-enregistrer");
 
-    if (stockInitial && stockMinimum) {
-      function validateStock() {
-        const initial = parseInt(stockInitial.value) || 0;
-        const minimum = parseInt(stockMinimum.value) || 0;
-
-        if (minimum > initial && initial > 0) {
-          showNotification(
-            "Le stock minimum ne peut pas être supérieur au stock initial",
-            "warning"
-          );
-          stockMinimum.classList.add("is-invalid");
+    // Gestion client sélectionné
+    $("#client-select").on("change", function () {
+        const selectedOption = this.options[this.selectedIndex];
+        
+        if (selectedOption && selectedOption.value) {
+            // Afficher les informations du client
+            document.getElementById("client-nom").textContent = selectedOption.dataset.nom || '';
+            document.getElementById("client-prenoms").textContent = selectedOption.dataset.prenoms || '';
+            document.getElementById("client-telephone").innerHTML = `<i class="bi bi-telephone text-primary me-1"></i>${selectedOption.dataset.telephone || ''}`;
+            document.getElementById("client-adresse").innerHTML = `<i class="bi bi-geo-alt text-primary me-1"></i>${selectedOption.dataset.adresse || ''}`;
+            
+            clientInfoDisplay.style.display = 'block';
+            clientInfoDisplay.classList.add('fade-in');
         } else {
-          stockMinimum.classList.remove("is-invalid");
+            // Masquer les informations du client
+            clientInfoDisplay.style.display = 'none';
         }
-      }
+        
+        updateEnregistrerButton();
+    });
 
-      stockInitial.addEventListener("input", validateStock);
-      stockMinimum.addEventListener("input", validateStock);
-    }
+    // Gestion produits
+    ajouterBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        const selectedOption = produitSelect.options[produitSelect.selectedIndex];
+        if (!selectedOption.value) {
+            showNotification('Veuillez sélectionner un produit', 'warning');
+            return;
+        }
 
-    // Soumission du formulaire
-    if (form) {
-      form.addEventListener("submit", function (e) {
-        let isValid = true;
+        const produitId = selectedOption.value;
+        const produitNom = selectedOption.dataset.nom;
+        const produitPrix = parseFloat(selectedOption.dataset.prix);
+        const quantite = parseInt(quantiteInput.value);
+        const total = produitPrix * quantite;
 
-        // Validation finale
-        requiredFields.forEach((fieldId) => {
-          const field = document.getElementById(fieldId);
-          if (field && !field.value.trim()) {
-            field.classList.add("is-invalid");
-            isValid = false;
-          }
+        // Vérifier si le produit existe déjà
+        const existingRow = document.querySelector(`tr[data-produit-id="${produitId}"]`);
+        if (existingRow) {
+            showNotification('Ce produit est déjà dans la liste', 'warning');
+            return;
+        }
+
+        const row = document.createElement("tr");
+        row.setAttribute('data-produit-id', produitId);
+        row.classList.add('fade-in');
+        row.innerHTML = `
+            <td>
+                <div class="fw-semibold">${produitNom}</div>
+                <small class="text-muted">Code: ${selectedOption.text.match(/\(([^)]+)\)/)?.[1] || ''}</small>
+            </td>
+            <td class="fw-medium">${produitPrix.toLocaleString()} CFA</td>
+            <td class="fw-medium">${quantite}</td>
+            <td class="text-end fw-bold text-success">${total.toLocaleString()} CFA</td>
+            <td class="text-center">
+                <button type="button" class="btn btn-danger btn-sm supprimer" title="Supprimer">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </td>
+            <input type="hidden" name="produits[]" value='{"id":${produitId},"quantite":${quantite}}'>
+        `;
+        
+        tableBody.appendChild(row);
+
+        // Mettre à jour les totaux
+        totalItems += quantite;
+        totalAmount += total;
+        updateSummary();
+
+        // Reset form
+        $('#produit-select').val(null).trigger('change');
+        quantiteInput.value = 1;
+
+        // Event listener pour supprimer
+        row.querySelector(".supprimer").addEventListener("click", () => {
+            const itemQuantite = parseInt(row.children[2].textContent);
+            const itemTotal = parseFloat(row.children[3].textContent.replace(/[^\d]/g, ''));
+            
+            totalItems -= itemQuantite;
+            totalAmount -= itemTotal;
+            
+            row.classList.add('fade-out');
+            setTimeout(() => {
+                row.remove();
+                updateSummary();
+            }, 300);
         });
 
-        if (!isValid) {
-          e.preventDefault();
-          showNotification(
-            "Veuillez remplir tous les champs obligatoires",
-            "danger"
-          );
+        updateEnregistrerButton();
+        showNotification('Produit ajouté avec succès', 'success');
+    });
 
-          // Focus sur le premier champ invalide
-          const firstInvalid = document.querySelector(".is-invalid");
-          if (firstInvalid) {
-            firstInvalid.focus();
-          }
+    // Gestion du modal nouveau client
+    document.getElementById("ajouter-nouveau-client").addEventListener("click", function() {
+        const modal = new bootstrap.Modal(document.getElementById('nouveauClientModal'));
+        modal.show();
+    });
+
+    // Sauvegarder nouveau client
+    document.getElementById("btn-sauvegarder-client").addEventListener("click", function() {
+        const form = document.getElementById("nouveauClientForm");
+        const formData = new FormData(form);
+        
+        // Validation simple
+        const nom = formData.get('nom');
+        const prenoms = formData.get('prenoms');
+        const contact = formData.get('contact');
+        
+        if (!nom || !prenoms || !contact) {
+            showNotification('Veuillez remplir tous les champs obligatoires', 'danger');
+            return;
         }
-      });
-    }
-  });
 
-  function resetForm() {
-    const form = document.getElementById("productForm");
-    if (form) {
-      form.reset();
-      document
-        .querySelectorAll(".is-invalid")
-        .forEach((el) => el.classList.remove("is-invalid"));
-      document.getElementById("marge").value = "";
-      document.getElementById("marge").className = "form-control";
-      showNotification("Formulaire réinitialisé", "info");
-    }
-  }
-
-  // Fonction d'aide pour les notifications
-  function showNotification(message, type = "success") {
-    // Supprimer les notifications existantes
-    document
-      .querySelectorAll(".notification-toast")
-      .forEach((el) => el.remove());
-
-    const notification = document.createElement("div");
-    notification.className = `alert alert-${type} alert-dismissible fade show position-fixed notification-toast`;
-    notification.style.cssText =
-      "top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 400px;";
-    notification.innerHTML = `
-        <i class="bi bi-${
-          type === "success"
-            ? "check-circle"
-            : type === "danger"
-            ? "exclamation-triangle"
-            : type === "warning"
-            ? "exclamation-triangle"
-            : "info-circle"
-        } me-2"></i>
-        ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    `;
-
-    document.body.appendChild(notification);
-
-    // Auto-dismiss après 5 secondes
-    setTimeout(() => {
-      if (notification.parentNode) {
-        notification.classList.remove("show");
+        // Simuler l'ajout du client (remplacer par un appel AJAX réel)
+        this.classList.add('btn-loading');
+        this.disabled = true;
+        
         setTimeout(() => {
-          if (notification.parentNode) {
-            notification.remove();
-          }
-        }, 150);
-      }
-    }, 5000);
-  }
+            // Créer une nouvelle option dans le select
+            const newOption = document.createElement('option');
+            const newId = Date.now(); // ID temporaire
+            newOption.value = newId;
+            newOption.textContent = `${nom} ${prenoms}`;
+            newOption.dataset.nom = nom;
+            newOption.dataset.prenoms = prenoms;
+            newOption.dataset.telephone = contact;
+            newOption.dataset.adresse = formData.get('adresse') || '';
+            newOption.selected = true;
+            
+            clientSelect.appendChild(newOption);
+            $('#client-select').trigger('change');
+            
+            // Fermer le modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('nouveauClientModal'));
+            modal.hide();
+            
+            // Reset form
+            form.reset();
+            
+            this.classList.remove('btn-loading');
+            this.disabled = false;
+            
+            showNotification('Client ajouté avec succès', 'success');
+        }, 1000);
+    });
+
+    // Fonctions utilitaires
+    function updateSummary() {
+        document.getElementById("total-items").textContent = totalItems;
+        document.getElementById("sous-total").textContent = `${totalAmount.toLocaleString()} CFA`;
+        document.getElementById("total-commande").textContent = `${totalAmount.toLocaleString()} CFA`;
+        
+        updateEnregistrerButton();
+    }
+
+    function updateEnregistrerButton() {
+        const hasClient = clientSelect.value !== '';
+        const hasProducts = totalItems > 0;
+        
+        btnEnregistrer.disabled = !(hasClient && hasProducts);
+        
+        if (hasClient && hasProducts) {
+            btnEnregistrer.classList.remove('btn-outline-primary');
+            btnEnregistrer.classList.add('btn-primary');
+        } else {
+            btnEnregistrer.classList.remove('btn-primary');
+            btnEnregistrer.classList.add('btn-outline-primary');
+        }
+    }
+
+    function showNotification(message, type = 'success') {
+        // Supprimer les notifications existantes
+        document.querySelectorAll('.notification-toast').forEach(el => el.remove());
+        
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type} alert-dismissible fade show position-fixed notification-toast`;
+        notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 400px;';
+        
+        const icons = {
+            success: 'check-circle',
+            danger: 'exclamation-triangle',
+            warning: 'exclamation-triangle',
+            info: 'info-circle'
+        };
+        
+        notification.innerHTML = `
+            <i class="bi bi-${icons[type] || 'info-circle'} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Auto-dismiss après 5 secondes
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 150);
+            }
+        }, 5000);
+    }
+
+    // Animation fade-out pour les suppressions
+    const style = document.createElement('style');
+    style.textContent = `
+        .fade-out {
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.3s ease;
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Initialisation
+    updateEnregistrerButton();
+});
 </script>
+
 {% endblock %}

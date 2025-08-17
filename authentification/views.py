@@ -26,7 +26,6 @@ def erreur(request):
 def inscription(request):
     if request.method == 'POST':
         form = UtilisateurForm(request.POST)
-
         if form.is_valid():
             nom = form.cleaned_data["nom_utilisateur"]
             prenom = form.cleaned_data["prenom_utilisateur"]

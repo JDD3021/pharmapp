@@ -1,0 +1,538 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load django_bootstrap5 %}
+
+{% block title %}Encaissement - PharmApp{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-credit-card text-success me-2"></i>
+                Encaissement de la vente
+            </h2>
+            <p class="text-muted mb-0">Commande #{{ commande.id }} - {{ commande.client.nom }} {{ commande.client.prenoms }}</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="#" class="text-decoration-none">Tableau de bord</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="#" class="text-decoration-none">Ventes</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Encaissement</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="row">
+        <!-- Main Content Area -->
+        <div class="col-lg-8">
+            <!-- Client Information Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="fw-semibold mb-0">
+                        <i class="bi bi-person-circle me-2"></i>
+                        Informations client
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-muted">Nom complet</label>
+                                <p class="fs-5 fw-semibold text-dark mb-0">{{ commande.client.nom }} {{ commande.client.prenoms }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-muted">Contact</label>
+                                <p class="text-dark mb-0">
+                                    <i class="bi bi-telephone text-primary me-1"></i>
+                                    {{ commande.client.contact }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-muted">Adresse</label>
+                                <p class="text-dark mb-0">
+                                    <i class="bi bi-geo-alt text-primary me-1"></i>
+                                    {{ commande.client.adresse }}
+                                </p>
+                            </div>
+                            {% if commande.client.assurance %}
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-muted">Assurance</label>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-shield-check text-success me-2"></i>
+                                    <div>
+                                        <p class="text-dark mb-0 fw-medium">{{ commande.client.assurance.nom_assurance }}</p>
+                                        <small class="text-success">Réduction: {{ commande.client.assurance.reduction }}%</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="fw-semibold mb-0">
+                        <i class="bi bi-basket me-2"></i>
+                        Produits commandés ({{ commande.lignecommande_set.count }} article{{ commande.lignecommande_set.count|pluralize }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="border-0 fw-semibold text-dark">Produit</th>
+                                    <th class="border-0 fw-semibold text-dark">Prix unitaire</th>
+                                    <th class="border-0 fw-semibold text-dark">Quantité</th>
+                                    <th class="border-0 fw-semibold text-dark text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ligne in commande.lignecommande_set.all %}
+                                <tr>
+                                    <td class="border-0">
+                                        <div>
+                                            <div class="fw-semibold text-dark">{{ ligne.produit.nom_produit }}</div>
+                                            <small class="text-muted">{{ ligne.produit.type_produit }} - {{ ligne.produit.nom_laboratoire }}</small>
+                                        </div>
+                                    </td>
+                                    <td class="border-0 fw-medium">{{ ligne.produit.prix_vente|floatformat:0 }} CFA</td>
+                                    <td class="border-0 fw-medium">{{ ligne.quantite }}</td>
+                                    <td class="border-0 text-end fw-bold text-success">{{ ligne.prix_total|floatformat:0 }} CFA</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Method Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="fw-semibold mb-0">
+                        <i class="bi bi-credit-card me-2"></i>
+                        Sélectionner le moyen de paiement
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="paymentForm" action="{% url 'facture-detail' facture.id %}">
+                        {% csrf_token %}
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6 col-lg-4">
+                                <div class="payment-option" data-value="especes">
+                                    <input type="radio" name="moyen_paiement" value="especes" id="especes" class="payment-radio">
+                                    <label for="especes" class="payment-label">
+                                        <div class="payment-icon">💰</div>
+                                        <div class="payment-text">
+                                            <div class="fw-semibold">Espèces</div>
+                                            <small class="text-muted">Paiement en liquide</small>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="payment-option" data-value="carte_bancaire">
+                                    <input type="radio" name="moyen_paiement" value="carte_bancaire" id="carte_bancaire" class="payment-radio">
+                                    <label for="carte_bancaire" class="payment-label">
+                                        <div class="payment-icon">💳</div>
+                                        <div class="payment-text">
+                                            <div class="fw-semibold">Carte bancaire</div>
+                                            <small class="text-muted">Visa, MasterCard</small>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="payment-option" data-value="mobile_money">
+                                    <input type="radio" name="moyen_paiement" value="mobile_money" id="mobile_money" class="payment-radio">
+                                    <label for="mobile_money" class="payment-label">
+                                        <div class="payment-icon">📱</div>
+                                        <div class="payment-text">
+                                            <div class="fw-semibold">Mobile Money</div>
+                                            <small class="text-muted">Orange, MTN, Moov</small>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="payment-option" data-value="cheque">
+                                    <input type="radio" name="moyen_paiement" value="cheque" id="cheque" class="payment-radio">
+                                    <label for="cheque" class="payment-label">
+                                        <div class="payment-icon">📋</div>
+                                        <div class="payment-text">
+                                            <div class="fw-semibold">Chèque</div>
+                                            <small class="text-muted">Chèque bancaire</small>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="payment-option" data-value="virement">
+                                    <input type="radio" name="moyen_paiement" value="virement" id="virement" class="payment-radio">
+                                    <label for="virement" class="payment-label">
+                                        <div class="payment-icon">🏦</div>
+                                        <div class="payment-text">
+                                            <div class="fw-semibold">Virement</div>
+                                            <small class="text-muted">Virement bancaire</small>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Order Summary -->
+            <div class="card border-0 shadow-sm mb-4 sticky-top" style="top: 20px;">
+                <div class="card-header bg-info text-white">
+                    <h6 class="fw-semibold mb-0">
+                        <i class="bi bi-calculator me-2"></i>
+                        Résumé financier
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Sous-total:</span>
+                        <span class="fw-semibold">{{ commande.total_commande|floatformat:0 }} CFA</span>
+                    </div>
+                    {% if commande.client.assurance %}
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>Réduction ({{ commande.client.assurance.reduction }}%):</span>
+                        <span class="fw-semibold text-danger">-{{ commande.montant_reduction|floatformat:0 }} CFA</span>
+                    </div>
+                    {% else %}
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>Réduction (0%):</span>
+                        <span class="fw-semibold text-danger">-{{ commande.montant_reduction|floatformat:0 }} CFA</span>
+                    </div>
+                    {% endif %}
+                    <hr>
+                    <div class="d-flex justify-content-between fs-5">
+                        <span class="fw-bold text-dark">Total à payer:</span>
+                        <span class="fw-bold text-success">{{ commande.total_avec_reduction|floatformat:0 }} CFA</span>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" form="paymentForm" class="btn btn-success btn-lg" id="btn-finaliser-vente" disabled>
+                            <i class="bi bi-check-circle me-2"></i>
+                            Finaliser la vente
+                        </button>
+                        <a href="{% url 'nouvelle-vente' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Retour à la vente
+                        </a>
+                        <a href="{% url 'historique-vente' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-list me-2"></i>
+                            Historique des ventes
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Important Information -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="fw-semibold mb-0 text-dark">
+                        <i class="bi bi-info-circle text-info me-2"></i>
+                        Informations importantes
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="small">
+                        <div class="d-flex align-items-start mb-3">
+                            <i class="bi bi-shield-check text-success me-2 mt-1"></i>
+                            <div>
+                                <strong>Sécurité :</strong> Le paiement sera enregistré de manière sécurisée
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start mb-3">
+                            <i class="bi bi-receipt text-primary me-2 mt-1"></i>
+                            <div>
+                                <strong>Facture :</strong> Une facture sera générée automatiquement
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start mb-3">
+                            <i class="bi bi-box text-warning me-2 mt-1"></i>
+                            <div>
+                                <strong>Stock :</strong> Le stock sera mis à jour après le paiement
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-clock text-secondary me-2 mt-1"></i>
+                            <div>
+                                <strong>Finalisation :</strong> Cette action ne peut pas être annulée
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-5">
+                <div class="mb-4">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-3">Vente finalisée avec succès !</h4>
+                <p class="text-muted mb-4">La facture a été générée et le stock a été mis à jour.</p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a href="#" class="btn btn-success" id="btn-voir-facture">
+                        <i class="bi bi-receipt me-1"></i>
+                        Voir la facture
+                    </a>
+                    <a href="{% url 'nouvelle-vente' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Nouvelle vente
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Payment Options */
+.payment-option {
+    height: 100%;
+    transition: all 0.2s ease;
+}
+
+.payment-radio {
+    display: none;
+}
+
+.payment-label {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+}
+
+.payment-label:hover {
+    border-color: #0d6efd;
+    background-color: #f8f9ff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+    text-decoration: none;
+    color: inherit;
+}
+
+.payment-radio:checked + .payment-label {
+    border-color: #0d6efd;
+    background-color: #f8f9ff;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.payment-icon {
+    font-size: 2rem;
+    margin-right: 1rem;
+    min-width: 60px;
+    text-align: center;
+}
+
+.payment-text {
+    flex: 1;
+}
+
+/* Card Animations */
+.card {
+    transition: all 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+/* Table Enhancements */
+.table td, .table th {
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+/* Button Enhancements */
+.btn {
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Loading Animation */
+.btn-loading {
+    position: relative;
+    color: transparent !important;
+}
+
+.btn-loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-left: -8px;
+    margin-top: -8px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .payment-label {
+        padding: 1rem;
+    }
+    
+    .payment-icon {
+        font-size: 1.5rem;
+        min-width: 40px;
+        margin-right: 0.75rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    initializePaymentOptions();
+    
+    // Gestion de la soumission du formulaire
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const selectedPayment = document.querySelector('input[name="moyen_paiement"]:checked');
+        if (!selectedPayment) {
+            showNotification('Veuillez sélectionner un moyen de paiement', 'warning');
+            return;
+        }
+        
+        const btnFinaliser = document.getElementById('btn-finaliser-vente');
+        btnFinaliser.classList.add('btn-loading');
+        btnFinaliser.disabled = true;
+        
+        // Soumettre le formulaire
+        setTimeout(() => {
+            this.submit();
+        }, 500);
+    });
+});
+
+function initializePaymentOptions() {
+    const paymentOptions = document.querySelectorAll('.payment-option');
+    const paymentRadios = document.querySelectorAll('.payment-radio');
+    
+    paymentOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            const value = this.dataset.value;
+            const radio = document.getElementById(value);
+            radio.checked = true;
+            updatePaymentButton();
+        });
+    });
+    
+    paymentRadios.forEach(radio => {
+        radio.addEventListener('change', updatePaymentButton);
+    });
+}
+
+function updatePaymentButton() {
+    const selectedPayment = document.querySelector('input[name="moyen_paiement"]:checked');
+    const finalizerButton = document.getElementById('btn-finaliser-vente');
+    
+    if (selectedPayment) {
+        finalizerButton.disabled = false;
+        finalizerButton.classList.remove('btn-outline-success');
+        finalizerButton.classList.add('btn-success');
+    } else {
+        finalizerButton.disabled = true;
+        finalizerButton.classList.remove('btn-success');
+        finalizerButton.classList.add('btn-outline-success');
+    }
+}
+
+function showNotification(message, type = 'success') {
+    // Supprimer les notifications existantes
+    document.querySelectorAll('.notification-toast').forEach(el => el.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type} alert-dismissible fade show position-fixed notification-toast`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 400px;';
+    
+    const icons = {
+        success: 'check-circle',
+        danger: 'exclamation-triangle',
+        warning: 'exclamation-triangle',
+        info: 'info-circle'
+    };
+    
+    notification.innerHTML = `
+        <i class="bi bi-${icons[type] || 'info-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto-dismiss après 5 secondes
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.classList.remove('show');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 150);
+        }
+    }, 5000);
+}
+</script>
+
+{% endblock %}
