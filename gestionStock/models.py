@@ -1,6 +1,5 @@
 from datetime import date
 from django.db import models
-from sympy.multipledispatch.conflict import ordering
 
 def gestionStock(self):
         pass

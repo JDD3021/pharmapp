@@ -8,7 +8,7 @@ from gestionStock.models import Produit, Categorie
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
-from aiohttp.client import request
+from django.contrib.auth.hashers import make_password
 from django.views.decorators.csrf import csrf_exempt
 
 # /: Page d'accueil
@@ -38,7 +38,7 @@ def inscription(request):
             is_admin = form.cleaned_data["is_admin"]
 
             # Instance utilisateur
-            user = Utilisateur(nom_utilisateur = nom, prenom_utilisateur = prenom, email_utilisateur = email, mot_de_passe_utilisateur = mot_de_passe, date_de_naissance = date_de_naissance, adresse_utilisateur = adresse, telephone_utilisateur = telephone, is_active = is_active, is_admin = is_admin)
+            user = Utilisateur(nom_utilisateur = nom, prenom_utilisateur = prenom, email_utilisateur = email, mot_de_passe_utilisateur = make_password(mot_de_passe), date_de_naissance = date_de_naissance, adresse_utilisateur = adresse, telephone_utilisateur = telephone, is_active = is_active, is_admin = is_admin)
             user.save()
 
             return redirect('docteur')

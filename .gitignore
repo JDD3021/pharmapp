@@ -1,3 +1,15 @@
-.gitignore
-# Byte-compiled / optimized / DLL files
-pharmapp/settings.py
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Configuration locale et secrets
+.env
+
+# Bases de données locales
+*.sqlite3
+
+# Éditeurs
+.vscode/
+.idea/
